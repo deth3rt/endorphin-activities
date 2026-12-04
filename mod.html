@@ -888,7 +888,7 @@
 
         if (!existing || !existing.status) {
           await set(gameRef, {
-            screen: 'attract', status: 'lobby', mode: '1v1',
+            screen: 'qr', status: 'lobby', mode: '1v1',
             lives: { red: 3, blue: 3 },
             players: { red: {}, blue: {} },
             room: { red: {}, blue: {} },
@@ -919,7 +919,7 @@
             await moveAllPlayersToRoom(existing);
           }
         } else {
-          if (existing.screen !== 'attract') await update(gameRef, { screen: 'attract' });
+          if (existing.screen !== 'qr') await update(gameRef, { screen: 'qr' });
           if (!existing.room) await update(gameRef, { room: { red: {}, blue: {} } });
           if (!existing.turnOrder) await update(gameRef, { turnOrder: [] });
         }
@@ -932,7 +932,7 @@
       if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
       stopAutoSkip();
       await update(gameRef, {
-        screen: 'attract', status: 'lobby',
+        screen: 'qr', status: 'lobby',
         players: { red: {}, blue: {} },
         activePlayerId: null, timer: null, preloadDone: false,
         winner: null, last_shot: null, shots: null,
@@ -963,7 +963,7 @@
       await Promise.all(roomUpdates);
 
       await update(gameRef, {
-        screen: 'attract', status: 'lobby',
+        screen: 'qr', status: 'lobby',
         players: { red: {}, blue: {} },
         activePlayerId: null, timer: null, preloadDone: false,
         winner: null, last_shot: null, shots: null,

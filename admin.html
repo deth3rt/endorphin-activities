@@ -1580,7 +1580,7 @@
       try {
         await update(gameRef, {
           status: 'lobby',
-          screen: 'attract',
+          screen: 'qr',
           players: { red: {}, blue: {} },
           turn: { team: __snowOpt(currentGameState, ['firstTeam']) || 'red', name: '...' },
           activePlayerId: null,
@@ -1641,7 +1641,7 @@
       try {
         await update(gameRef, {
           status: 'lobby',
-          screen: 'attract',
+          screen: 'qr',
           mode: '1v1',
           firstTeam: 'red',
           players: { red: {}, blue: {} },
@@ -1707,7 +1707,7 @@
       try {
         await update(gameRef, {
           status: 'lobby',
-          screen: 'attract',
+          screen: 'qr',
           mode: '1v1',
           firstTeam: 'red',
           players: { red: {}, blue: {} },
@@ -1779,14 +1779,14 @@
     };
 
     window.quickAttract = async () => {
-      if (__snowOpt(currentGameState, ['screen']) === 'attract') {
-        showToast('Уже на заставке', 'info');
+      if (currentGameState && currentGameState.status === 'lobby' && currentGameState.screen === 'qr') {
+        showToast('QR-экран уже показан', 'info');
         return;
       }
       playClick();
       try {
-        await update(gameRef, { screen: 'attract' });
-        showToast('TV возвращён на заставку', 'success');
+        await update(gameRef, { screen: currentGameState && currentGameState.status === 'lobby' ? 'qr' : 'attract' });
+        showToast(currentGameState && currentGameState.status === 'lobby' ? 'QR-экран восстановлен' : 'TV возвращён на заставку', 'success');
       } catch (e) {
         showToast(e.message, 'error');
       }

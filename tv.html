@@ -44,7 +44,7 @@
             inset: 0;
             pointer-events: none;
             z-index: 1;
-            opacity: 0.035;
+            opacity: 0;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
             mix-blend-mode: overlay;
         }
@@ -58,7 +58,7 @@
             animation: fall linear infinite;
             pointer-events: none;
             z-index: 5;
-            filter: drop-shadow(0 0 8px #fff);
+            text-shadow: 0 0 3px rgba(255,255,255,.35);
             top: -10vh;
             will-change: transform;
         }
@@ -573,24 +573,33 @@
 
         /* MEGA / SUPER TEXT */
         @keyframes megaZoom {
-            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 0; }
-            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            0% { transform: translate(-50%, -50%) scale(.82) rotate(-1deg); opacity: 0; }
+            12% { opacity: 1; }
+            35% { transform: translate(-50%, -50%) scale(1.04) rotate(1deg); }
+            55% { transform: translate(-50%, -50%) scale(1) rotate(-1deg); }
+            75% { transform: translate(-50%, -50%) scale(1.025) rotate(1deg); }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
         }
         .mega-text {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            font-size: clamp(3rem, 8vw, 8rem);
-            font-weight: 900;
-            color: #ffffff;
-            text-shadow: 0 0 80px var(--amber);
+            top: 50%; left: 50%;
+            width: 94%;
+            font-size: clamp(4.5rem, 13vw, 13rem);
+            line-height: .95;
+            font-weight: 1000;
+            color: #ffd76a;
+            background: linear-gradient(180deg, #fff4bf 0%, #ffd65a 32%, #e6a51b 68%, #fff0a6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 3px 0 rgba(112, 65, 0, .9), 0 7px 18px rgba(0,0,0,.75);
             z-index: 100;
-            letter-spacing: 5px;
+            letter-spacing: .025em;
             text-transform: uppercase;
-            animation: megaZoom 0.8s forwards;
+            animation: megaZoom 1.45s ease-out forwards;
             pointer-events: none;
             text-align: center;
+            white-space: nowrap;
         }
 
         @keyframes superZoom {
@@ -911,6 +920,14 @@
                 transition-duration: 0.01ms !important;
             }
         }
+    
+        /* Samsung Tizen performance profile: keep the look, remove costly blur layers */
+        .glass-panel { box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 2px 8px rgba(31,143,214,.08); }
+        .attract-logo-wrap { filter: none; animation: none; }
+        .snowflake { text-shadow: none; }
+        .qr-team, .full-screen { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        .full-screen { transition: none; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -1002,7 +1019,7 @@
     <!-- QR -->
     <div id="qr-view" class="full-screen hidden">
         <h1 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-500 mb-6 tracking-tighter" style="font-size: clamp(2.5rem, 6vw, 6rem);">ЭНДОРФИН</h1>
-        <p class="text-2xl font-bold text-cyan-100/70 tracking-[0.25em] mb-8" style="font-size: clamp(1rem, 2.2vw, 2rem);">СКАНИРУЙ И ИГРАЙ</p>
+        <p class="text-2xl font-bold text-cyan-100/70 tracking-[0.25em] mb-8" style="font-size: clamp(1rem, 2.2vw, 2rem);">СКАНИРУЙ И ИГРАЙ · ПОСЛЕ ПОДКЛЮЧЕНИЯ ПОЗОВИ МОДЕРАТОРА</p>
 
         <div id="qr-container" class="qr-container">
             <div class="qr-team glass-panel">
@@ -1158,7 +1175,7 @@
         const TURN_TIME = 15;
         const FORM_TIME = 1500;
         const WINNER_AUTO_HIDE = 30;
-        const MAX_BALLS_ALIVE = 200;
+        const MAX_BALLS_ALIVE = 80;
 
         function recomputeSizes() {
             const minDim = Math.min(width, height);
@@ -1170,7 +1187,7 @@
         // Canvas
         // ============================================================
         function resizeCanvas() {
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            dpr = 1; // Старый Samsung: рисуем в физическом масштабе CSS, без Retina-удвоения
             width = window.innerWidth;
             height = window.innerHeight;
             canvas.width = Math.floor(width * dpr);
@@ -1245,7 +1262,7 @@
 
             const groundY = height * 0.75;
             ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
-            for (let i = 0; i < 80; i++) {
+            for (let i = 0; i < 24; i++) {
                 const sx = (i * 73.7) % width;
                 const sy = groundY + ((i * 41.3) % (height - groundY));
                 const r = ((i * 13) % 14) / 10 + 0.4;
@@ -1367,7 +1384,7 @@
                 c.strokeStyle = teamColor;
                 c.lineWidth = 5 * scale;
                 c.shadowColor = teamColor;
-                c.shadowBlur = 40 * pulse;
+                c.shadowBlur = 5 * pulse;
                 c.globalAlpha = 0.85;
                 c.beginPath();
                 c.arc(x, y, finalR + 12 * scale + pulse * 10 * scale, 0, Math.PI * 2);
@@ -1580,7 +1597,7 @@
             ctx.lineWidth = 2;
             ctx.globalAlpha = 0.45;
             ctx.shadowColor = teamColor;
-            ctx.shadowBlur = 10;
+            ctx.shadowBlur = 3;
             ctx.beginPath();
             ctx.moveTo(sx, sy);
             for (let i = 0; i < 22; i++) {
@@ -1600,7 +1617,7 @@
             ctx.lineWidth = 4;
             ctx.globalAlpha = 0.9;
             ctx.shadowColor = teamColor;
-            ctx.shadowBlur = 20;
+            ctx.shadowBlur = 4;
             ctx.beginPath();
             ctx.moveTo(x, y);
             ctx.lineTo(endX, endY);
@@ -1613,7 +1630,7 @@
             ctx.rotate(headAngle);
             ctx.fillStyle = teamColor;
             ctx.shadowColor = teamColor;
-            ctx.shadowBlur = 25;
+            ctx.shadowBlur = 5;
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.lineTo(-16, -7);
@@ -1627,7 +1644,7 @@
             ctx.strokeStyle = teamColor;
             ctx.lineWidth = 2;
             ctx.shadowColor = teamColor;
-            ctx.shadowBlur = 14;
+            ctx.shadowBlur = 3;
             ctx.beginPath();
             ctx.arc(endX, endY, 20, 0, Math.PI * 2);
             ctx.fill();
@@ -1748,7 +1765,7 @@
             const teamColor = p.team === 'red' ? '#ff3b5c' : '#3d8bff';
 
             // Облако частиц — «взрыв» персонажа
-            for (let i = 0; i < 40; i++) {
+            for (let i = 0; i < 12; i++) {
                 const angle = Math.random() * Math.PI * 2;
                 const speed = 3 + Math.random() * 8;
                 demoParticles.push({
@@ -1934,7 +1951,7 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#fbbf24';
                 ctx.shadowColor = '#fbbf24';
-                ctx.shadowBlur = 20;
+                ctx.shadowBlur = 4;
                 ctx.fillText(`${t.emoji} ${t.text}`, t.x, t.y);
                 ctx.restore();
             });
@@ -2056,7 +2073,7 @@
                 this.y += this.vy;
                 this.vy += this.gravity;
                 this.trailCooldown--;
-                if (this.trailCooldown <= 0 && Math.random() > 0.3) {
+                if (this.trailCooldown <= 0 && Math.random() > 0.55) {
                     const color = this.isSuper ? 'rgba(251, 191, 36, 0.85)' : 'rgba(127, 227, 255, 0.7)';
                     particles.push({
                         x: this.x, y: this.y,
@@ -2065,7 +2082,7 @@
                         life: 0.9, color,
                         size: Math.random() * 5 + 2
                     });
-                    this.trailCooldown = 2;
+                    this.trailCooldown = 4;
                 }
             }
             draw(ctx) {
@@ -2096,8 +2113,12 @@
         // ============================================================
         // GAME LOOP
         // ============================================================
+        let lastPaintAt = 0;
         function gameLoop() {
             const now = performance.now();
+            // Ограничиваем отрисовку 30 FPS: на старом Tizen это заметно снижает нагрузку.
+            if (now - lastPaintAt < 33) { requestAnimationFrame(gameLoop); return; }
+            lastPaintAt = now;
 
             if (lastScreen === 'attract') {
                 updateDemo();
@@ -2202,7 +2223,7 @@
                 ctx.strokeStyle = fs.isSuper ? '#fbbf24' : teamColor;
                 ctx.lineWidth = 4;
                 ctx.shadowColor = ctx.strokeStyle;
-                ctx.shadowBlur = 15;
+                ctx.shadowBlur = 3;
                 ctx.globalAlpha = 0.8;
                 ctx.beginPath();
                 ctx.arc(bx, by, baseRadius + 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
@@ -2279,7 +2300,7 @@
                 console.error('handleHit transaction failed:', e);
             }
 
-            spawnParticles(ball.x, ball.y, p.team === 'red' ? '#ff3b5c' : '#3d8bff', 30 + damage * 20);
+            spawnParticles(ball.x, ball.y, p.team === 'red' ? '#ff3b5c' : '#3d8bff', 8 + damage * 3);
             spawnShockwave(ball.x, ball.y, p.team === 'red' ? '#ff3b5c' : '#3d8bff');
             spawnDamageFloat(p.x, p.y - CHAR_RADIUS, `-${damage}❤️`, p.team === 'red' ? '#ff3b5c' : '#3d8bff');
 
@@ -2374,43 +2395,41 @@
         function updateQRPlayersList(data) {
             const renderList = (containerId, team) => {
                 const container = document.getElementById(containerId);
-                const activePlayers = Object.entries(__snowOpt(data.players, [team]) || {})
-                    .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
-
-                if (activePlayers.length === 0) {
-                    container.innerHTML = `<div class="text-white/30 italic text-center py-2 text-sm">Нет игроков</div>`;
+                const waiting = Object.entries(__snowOpt(data.room, [team]) || {}).map(([id, p]) => ({ id, p, state: 'ОЖИДАЕТ' }));
+                const admitted = Object.entries(__snowOpt(data.players, [team]) || {}).map(([id, p]) => ({ id, p, state: 'В ИГРЕ' }));
+                const all = waiting.concat(admitted).sort((a, b) => ((a.p.joinedAt || 0) - (b.p.joinedAt || 0)));
+                if (all.length === 0) {
+                    container.innerHTML = '<div class="text-white/30 italic text-center py-2 text-sm">ПОДКЛЮЧАЙТЕСЬ ПО QR</div>';
                     return;
                 }
-
-                container.innerHTML = activePlayers.map(([id, p]) => `
+                container.innerHTML = all.map(item => `
                     <div class="qr-player ${team}">
-                        <div class="avatar avatar-sm">${escapeHtml(p.emoji || '😀')}</div>
-                        <span class="name">${escapeHtml(p.name)}</span>
-                        <span class="text-xs text-cyan-300 font-bold">В БОЮ</span>
+                        <div class="avatar avatar-sm">${escapeHtml(item.p.emoji || '😀')}</div>
+                        <span class="name">${escapeHtml(item.p.name || 'Игрок')}</span>
+                        <span class="text-xs font-bold" style="color:${item.state === 'В ИГРЕ' ? '#86efac' : '#fcd34d'}">${item.state}</span>
                     </div>
                 `).join('');
             };
-
             renderList('qr-players-red', 'red');
             renderList('qr-players-blue', 'blue');
 
             const modeParts = (data.mode || '1v1').split('v');
-            const redMax = Math.max(1, parseInt(modeParts[0]) || 1);
-            const blueMax = Math.max(1, parseInt(modeParts[1]) || 1);
-            const redCount = Object.keys(__snowOpt(data.room, ['red']) || {}).length + Object.keys(__snowOpt(data.players, ['red']) || {}).length;
-            const blueCount = Object.keys(__snowOpt(data.room, ['blue']) || {}).length + Object.keys(__snowOpt(data.players, ['blue']) || {}).length;
-
+            const redMax = Math.max(1, parseInt(modeParts[0], 10) || 1);
+            const blueMax = Math.max(1, parseInt(modeParts[1], 10) || 1);
+            const redRoom = Object.keys(__snowOpt(data.room, ['red']) || {}).length;
+            const blueRoom = Object.keys(__snowOpt(data.room, ['blue']) || {}).length;
+            const redActive = Object.keys(__snowOpt(data.players, ['red']) || {}).length;
+            const blueActive = Object.keys(__snowOpt(data.players, ['blue']) || {}).length;
+            const redCount = redRoom + redActive;
+            const blueCount = blueRoom + blueActive;
             const isReady = redCount >= redMax && blueCount >= blueMax;
             const statusEl = document.getElementById('qr-status');
-            if (isReady) {
-                statusEl.innerText = '✅ ВСЕ ГОТОВЫ!';
-                statusEl.className = 'mt-8 font-black text-green-400 tracking-wider';
-                statusEl.style.fontSize = 'clamp(1rem, 1.8vw, 1.6rem)';
-            } else {
-                statusEl.innerText = `ОЖИДАНИЕ: ${redCount}/${redMax} vs ${blueCount}/${blueMax}`;
-                statusEl.className = 'mt-8 font-black text-white/60 tracking-wider';
-                statusEl.style.fontSize = 'clamp(1rem, 1.8vw, 1.6rem)';
-            }
+            statusEl.innerText = isReady
+                ? `✅ СОСТАВ НАБРАН · КРАСНЫЕ ${redCount}/${redMax} · СИНИЕ ${blueCount}/${blueMax}`
+                : `ОЖИДАНИЕ ИГРОКОВ · КРАСНЫЕ ${redCount}/${redMax} · СИНИЕ ${blueCount}/${blueMax}`;
+            statusEl.className = 'mt-8 font-black tracking-wider';
+            statusEl.style.fontSize = 'clamp(1rem, 1.8vw, 1.6rem)';
+            statusEl.style.color = isReady ? '#86efac' : '#ffffff';
         }
 
         // ============================================================
@@ -2754,7 +2773,7 @@
             if (!data) return;
 
             currentData = data;
-            const screen = data.screen || 'attract';
+            const screen = data.status === 'lobby' ? 'qr' : (data.screen || 'attract');
             const prevScreen = lastScreen;
 
             if (data.mode && lastMode !== data.mode) {
@@ -2927,7 +2946,7 @@
             const palette = colors || defaultColors;
             container.innerHTML = '';
 
-            for (let i = 0; i < 80; i++) {
+            for (let i = 0; i < 24; i++) {
                 const c = document.createElement('div');
                 c.className = 'confetti';
                 c.style.left = Math.random() * 100 + 'vw';
@@ -2948,7 +2967,7 @@
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!prefersReducedMotion) {
             const snowContainer = document.getElementById('snow-container');
-            for (let i = 0; i < 40; i++) {
+            for (let i = 0; i < 12; i++) {
                 const s = document.createElement('div');
                 s.className = 'snowflake';
                 s.innerText = '❄';
