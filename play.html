@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#03080f">
+  <title>ENDORPHIN | ПУЛЬТ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=JetBrains+Mono:wght@700;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --red-team: #ff3b5c;
+      --blue-team: #3d8bff;
+      --ice: #7fe3ff;
+      --ice-bright: #22d3ee;
+      --amber: #fbbf24;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --team-color: #22d3ee;
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 50% 0%, #0a2540 0%, #03080f 70%);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      overscroll-behavior: none;
+      height: 100dvh;
+      position: relative;
+    }
+
+    body.team-red { --team-color: var(--red-team); }
+    body.team-blue { --team-color: var(--blue-team); }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .glass-panel {
+      background: rgba(10, 37, 64, 0.85);
+      border: 1px solid rgba(127, 227, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 0 40px rgba(31, 143, 214, 0.15);
+    }
+
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.3); }
+      50% { box-shadow: 0 0 50px rgba(34, 211, 238, 0.7); }
+    }
+    @keyframes winPop {
+      0% { transform: scale(0.3); opacity: 0; }
+      60% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translate(0,0); }
+      25% { transform: translate(-4px, 2px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    @keyframes superPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(251,191,36,0.4); }
+      50% { box-shadow: 0 0 40px rgba(251,191,36,0.9); }
+    }
+    @keyframes roomPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    .avatar {
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.3);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      background: rgba(0,0,0,0.35);
+      line-height: 1;
+    }
+    .avatar-sm { width: 32px; height: 32px; font-size: 1.1rem; }
+    .avatar-md { width: 46px; height: 46px; font-size: 1.6rem; }
+
+    /* ТАЙМЕР ХОДА */
+    .turn-timer {
+      position: fixed;
+      top: calc(var(--safe-top) + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .turn-timer.active { opacity: 1; }
+    .turn-timer-ring { position: relative; width: 60px; height: 60px; margin: 0 auto; }
+    .turn-timer-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+    .turn-timer-ring .bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 6; }
+    .turn-timer-ring .progress {
+      fill: none;
+      stroke: var(--team-color);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.1s linear;
+      filter: drop-shadow(0 0 8px var(--team-color));
+    }
+    .turn-timer-ring.danger .progress { stroke: #ef4444; filter: drop-shadow(0 0 12px #ef4444); }
+    .turn-timer-value {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      text-shadow: 0 0 20px var(--team-color);
+    }
+    .turn-timer-ring.danger .turn-timer-value {
+      color: #ef4444;
+      text-shadow: 0 0 30px #ef4444;
+      animation: timerPulse 0.5s ease-in-out infinite;
+    }
+
+    /* ИНФО ИГРОКА */
+    .player-info {
+      position: fixed;
+      top: calc(var(--safe-top) + 6px);
+      left: 10px;
+      background: rgba(0,0,0,0.7);
+      padding: 6px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(127, 227, 255, 0.35);
+      z-index: 50;
+      min-width: 110px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .player-info .info-text { display: flex; flex-direction: column; min-width: 0; }
+    .player-info .name {
+      font-size: 0.78rem;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100px;
+    }
+    .player-info .lives {
+      font-size: 0.85rem;
+      margin-top: 1px;
+      letter-spacing: 1px;
+    }
+
+    /* ИГРОВОЙ ЭКРАН */
+    .game-screen {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: calc(var(--safe-top) + 4px);
+      padding-bottom: calc(var(--safe-bottom) + 8px);
+      padding-left: 8px;
+      padding-right: 8px;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .control-card {
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label {
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: rgba(168, 230, 255, 0.7);
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       УГОЛ — КРУГ-ДЖОЙСТИК 360°
+       ============================================================ */
+    .angle-control {
+      position: relative;
+      width: 100%;
+      max-width: 240px;
+      height: 240px;
+      margin: 0 auto;
+      touch-action: none;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .angle-control:active { cursor: grabbing; }
+    .angle-control svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      position: absolute;
+      inset: 0;
+    }
+    .angle-ring {
+      fill: rgba(0,0,0,0.4);
+      stroke: rgba(127, 227, 255, 0.25);
+      stroke-width: 2;
+    }
+    .angle-tick { stroke: rgba(168, 230, 255, 0.22); stroke-width: 2; }
+    .angle-tick-major { stroke: rgba(168, 230, 255, 0.55); stroke-width: 3; }
+    .angle-arrow {
+      stroke: var(--team-color);
+      stroke-width: 8;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 10px var(--team-color));
+    }
+    .angle-arrow-head {
+      fill: var(--team-color);
+      filter: drop-shadow(0 0 12px var(--team-color));
+    }
+    .angle-center-dot {
+      fill: var(--team-color);
+      stroke: rgba(255,255,255,0.9);
+      stroke-width: 2;
+    }
+    .angle-value-badge {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.85);
+      border: 1.5px solid var(--team-color);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--team-color);
+      box-shadow: 0 0 20px var(--team-color);
+      white-space: nowrap;
+      z-index: 2;
+    }
+    .angle-hint {
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: rgba(168, 230, 255, 0.7);
+      white-space: nowrap;
+      z-index: 2;
+      background: rgba(0,0,0,0.6);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* СИЛА */
+    .power-drag {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      height: 66px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.55);
+      border: 2px solid rgba(127, 227, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .power-drag-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, #22c55e 0%, #fbbf24 55%, #ef4444 100%);
+      border-radius: 14px;
+      transition: width 0.08s linear;
+      box-shadow: inset 0 0 15px rgba(255,255,255,0.15);
+    }
+    .power-drag-marks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 10px;
+      pointer-events: none;
+    }
+    .power-drag-marks span {
+      font-size: 0.6rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.4);
+      font-family: 'JetBrains Mono', monospace;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    }
+    .power-drag-hint {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .power-drag-value {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(0,0,0,0.95), 0 0 20px var(--amber);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .power-drag-knob {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 44px;
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: 0 0 20px var(--team-color), 0 0 40px var(--team-color);
+      border: 2px solid var(--team-color);
+      pointer-events: none;
+      z-index: 3;
+      transition: left 0.08s linear;
+    }
+
+    /* СУПЕР-ПАНЕЛЬ */
+    .super-panel {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .super-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 12px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 10px;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .super-title {
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: var(--amber);
+    }
+    .super-hearts {
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: rgba(251, 191, 36, 0.85);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .super-penalty {
+      font-size: 0.58rem;
+      font-weight: 900;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+    }
+    .super-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .super-btn {
+      padding: 7px 2px;
+      border-radius: 10px;
+      background: rgba(10, 37, 64, 0.85);
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      color: #fff;
+      font-weight: 900;
+      text-align: center;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .super-btn .super-emoji { font-size: 1.15rem; display: block; line-height: 1; }
+    .super-btn .super-cost {
+      font-size: 0.55rem;
+      color: rgba(251, 191, 36, 0.9);
+      margin-top: 2px;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .super-btn .super-cost.penalty { color: #fca5a5; }
+    .super-btn:active:not(:disabled) {
+      transform: scale(0.95);
+      background: rgba(251, 191, 36, 0.25);
+      border-color: var(--amber);
+      box-shadow: 0 0 20px var(--amber);
+    }
+    .super-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .super-btn.can-use { animation: superPulse 2s ease-in-out infinite; }
+
+    /* КНОПКА БРОСКА */
+    .shoot-btn {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      height: clamp(58px, 13vh, 76px);
+      border-radius: 20px;
+      font-size: clamp(1.15rem, 4.2vw, 1.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 30%, var(--team-color), rgba(0,0,0,0.75) 160%);
+      border: 3px solid rgba(255,255,255,0.25);
+      color: #fff;
+      box-shadow: 0 0 40px var(--team-color), inset 0 0 20px rgba(0,0,0,0.3);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+    .shoot-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      box-shadow: 0 0 60px var(--team-color), inset 0 0 30px rgba(0,0,0,0.5);
+    }
+    .shoot-btn:disabled {
+      filter: grayscale(0.9);
+      opacity: 0.3;
+      box-shadow: none;
+    }
+
+    /* МОДАЛКИ / ОВЕРЛЕИ */
+    .super-modal, .overlay, .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      text-align: center;
+    }
+    .super-modal.hidden, .overlay.hidden, .modal-backdrop.hidden { display: none; }
+
+    .super-modal {
+      background: rgba(0,0,0,0.92);
+      z-index: 150;
+      backdrop-filter: blur(10px);
+    }
+
+    .overlay {
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .wait-overlay { background: rgba(0,0,0,0.9); }
+    .wait-overlay .pulse-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--ice-bright);
+      box-shadow: 0 0 20px var(--ice-bright);
+      animation: pulseGlow 1.2s ease-in-out infinite;
+      margin: 0 4px;
+    }
+
+    .result-overlay {
+      background: rgba(0,0,0,0.94);
+      z-index: 200;
+    }
+    .result-title {
+      font-size: clamp(2.5rem, 12vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      animation: winPop 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-align: center;
+      line-height: 1.1;
+    }
+    .result-title.win {
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 30px rgba(251, 191, 36, 0.8));
+    }
+    .result-title.lose {
+      background: linear-gradient(180deg, #94a3b8, #475569);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 20px rgba(148, 163, 184, 0.4));
+    }
+    .result-subtitle { font-size: 1rem; color: var(--ice); margin-top: 1rem; }
+    .result-emoji {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      animation: winPop 0.8s 0.1s both;
+      filter: drop-shadow(0 0 40px rgba(251, 191, 36, 0.6));
+    }
+
+    /* МОДАЛКА ПОДТВЕРЖДЕНИЯ */
+    .modal-backdrop { background: rgba(0,0,0,0.8); z-index: 300; backdrop-filter: blur(8px); }
+    @keyframes modalIn {
+      from { transform: translateY(20px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-card {
+      background: rgba(10, 37, 64, 0.98);
+      border: 1px solid rgba(127, 227, 255, 0.35);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      max-width: 400px;
+      width: 100%;
+      animation: modalIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .modal-card .modal-icon { font-size: 2.4rem; text-align: center; margin-bottom: 0.6rem; }
+    .modal-card .modal-title { font-size: 1.1rem; font-weight: 900; text-align: center; margin-bottom: 0.4rem; }
+    .modal-card .modal-text { font-size: 0.85rem; text-align: center; color: var(--ice); opacity: 0.8; margin-bottom: 1.1rem; line-height: 1.5; }
+    .modal-card .modal-actions { display: flex; gap: 0.6rem; }
+    .modal-card .modal-btn {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 0.85rem;
+      font-weight: 900;
+      font-size: 0.85rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+    .modal-card .modal-btn.cancel { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: var(--ice); }
+    .modal-card .modal-btn.cancel:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .modal-card .modal-btn.confirm { background: linear-gradient(135deg, var(--ice-bright), var(--blue-team)); color: #000; }
+    .modal-card .modal-btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+
+    .confetti {
+      position: fixed;
+      top: 0;
+      width: 10px; height: 10px;
+      z-index: 250;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* JOIN */
+    .join-card { animation: slideUp 0.5s ease-out; }
+    .join-input {
+      background: rgba(0,0,0,0.5);
+      border: 2px solid rgba(34, 211, 238, 0.5);
+      transition: all 0.2s;
+    }
+    .join-input:focus {
+      border-color: var(--ice-bright);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+      outline: none;
+    }
+
+    /* ВЫБОР ЭМОДЗИ */
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .emoji-btn {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.4);
+      border: 2px solid rgba(127, 227, 255, 0.2);
+      font-size: 1.7rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .emoji-btn:active { transform: scale(0.9); }
+    .emoji-btn.selected {
+      border-color: var(--team-color);
+      background: rgba(34, 211, 238, 0.15);
+      box-shadow: 0 0 20px var(--team-color), inset 0 0 15px rgba(34, 211, 238, 0.1);
+      transform: scale(1.05);
+    }
+
+    /* ROOM */
+    .room-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 0%, #0a2540 0%, #03080f 70%);
+      overflow-y: auto;
+    }
+    .room-status {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: var(--ice);
+      margin-bottom: 8px;
+      animation: roomPulse 2s ease-in-out infinite;
+    }
+    .room-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .room-mode-info {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(251, 191, 36, 0.9);
+      margin-bottom: 20px;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+    .room-section { width: 100%; max-width: 340px; margin-bottom: 16px; }
+    .room-section-title {
+      font-size: 0.65rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: rgba(168, 230, 255, 0.55);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .room-player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(10, 37, 64, 0.7);
+      border: 1px solid rgba(127, 227, 255, 0.2);
+      border-radius: 12px;
+      margin-bottom: 6px;
+    }
+    .room-player-row.me {
+      border-color: var(--team-color);
+      box-shadow: 0 0 20px var(--team-color);
+    }
+    .room-player-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .room-player-badge {
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.1em;
+    }
+    .room-player-badge.playing {
+      background: rgba(34, 211, 238, 0.2);
+      color: var(--ice-bright);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+    }
+    .room-player-badge.waiting {
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      top: calc(var(--safe-top) + 80px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 90vw;
+    }
+    .toast {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+      animation: slideUp 0.3s ease-out;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    .toast.success { background: rgba(34, 197, 94, 0.25); border: 1px solid rgba(34, 197, 94, 0.5); }
+    .toast.error { background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(239, 68, 68, 0.5); }
+    .toast.info { background: rgba(34, 211, 238, 0.25); border: 1px solid rgba(34, 211, 238, 0.5); }
+
+    @media (max-height: 700px) {
+      .angle-control { height: 200px; max-width: 200px; }
+      .power-drag { height: 60px; }
+      .game-content { gap: 9px; }
+      .super-btn .super-emoji { font-size: 1rem; }
+      .super-btn { padding: 5px 2px; }
+    }
+    @media (max-height: 600px) {
+      .angle-control { height: 170px; max-width: 170px; }
+      .power-drag { height: 54px; }
+      .shoot-btn { height: 52px; font-size: 1.05rem; letter-spacing: 2px; }
+      .game-content { gap: 6px; }
+      .super-btn .super-emoji { font-size: 0.9rem; }
+      .super-btn { padding: 4px 2px; }
+      .super-btn .super-cost { font-size: 0.5rem; }
+    }
+    @media (max-height: 520px) {
+      .angle-control { height: 140px; max-width: 140px; }
+      .power-drag { height: 46px; }
+      .shoot-btn { height: 46px; font-size: 0.95rem; letter-spacing: 1px; }
+      .game-content { gap: 4px; }
+      .section-label { font-size: 0.55rem; }
+      .player-info { padding: 4px 8px; min-width: 90px; }
+      .player-info .name { font-size: 0.7rem; max-width: 80px; }
+      .player-info .lives { font-size: 0.75rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="relative" id="main-body">
+
+  <!-- JOIN -->
+  <div id="join-screen" class="fixed inset-0 flex flex-col items-center justify-center p-6 z-10 overflow-y-auto">
+    <div class="glass-panel join-card p-6 rounded-3xl w-full max-w-sm flex flex-col items-center my-4">
+      <div class="text-4xl mb-2">❄️</div>
+      <h1 class="text-2xl font-black text-cyan-300 mb-1 tracking-widest">ENDORPHIN</h1>
+      <p class="text-cyan-100/50 text-[10px] tracking-[0.3em] mb-4">СНЕЖНЫЙ БАТТЛ</p>
+
+      <div class="w-full mb-4">
+        <label class="block text-xs font-bold text-cyan-300/70 mb-2 tracking-wider">ТВОЁ ИМЯ</label>
+        <input
+          type="text"
+          id="input-name"
+          placeholder="ВВЕДИ ИМЯ"
+          maxlength="16"
+          autocomplete="off"
+          class="join-input w-full rounded-xl px-4 py-3 text-center text-lg font-bold text-white placeholder:text-white/30"
+        >
+      </div>
+
+      <div class="w-full mb-4">
+        <label class="block text-xs font-bold text-cyan-300/70 mb-2 tracking-wider text-center">ВЫБЕРИ СЕБЕ СМАЙЛИК</label>
+        <div class="emoji-grid" id="emoji-grid"></div>
+      </div>
+
+      <div id="team-badge" class="mb-4 px-5 py-1.5 rounded-full font-black text-xs tracking-wider"></div>
+
+      <button
+        id="join-btn"
+        class="w-full py-4 text-white font-black text-lg rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 shadow-lg active:scale-95 transition-all"
+      >
+        ПОДКЛЮЧИТЬСЯ
+      </button>
+      <p id="join-error" class="text-red-400 text-xs mt-2 hidden"></p>
+    </div>
+  </div>
+
+  <!-- ROOM -->
+  <div id="room-screen" class="room-screen hidden">
+    <div class="room-status" id="room-status">⏳ ОЖИДАНИЕ</div>
+    <div class="room-title">ВЫ В КОМНАТЕ</div>
+    <div class="room-mode-info" id="room-mode-info"></div>
+
+    <div class="room-section">
+      <div class="room-section-title">🎮 СЕЙЧАС ИГРАЮТ</div>
+      <div id="room-playing-list"></div>
+    </div>
+
+    <div class="room-section">
+      <div class="room-section-title">👥 В КОМНАТЕ</div>
+      <div id="room-waiting-list"></div>
+    </div>
+
+    <p class="text-xs text-white/40 text-center mt-4 max-w-xs">
+      Ведущий выберет, кто играет следующим.<br>Жди!
+    </p>
+
+    <button id="room-leave-btn" class="mt-6 px-6 py-3 rounded-xl bg-white/5 border border-white/15 font-bold text-white/60 hover:bg-white/10 transition text-sm">
+      ВЫЙТИ ИЗ КОМНАТЫ
+    </button>
+  </div>
+
+  <!-- GAME -->
+  <div id="game-screen" class="hidden game-screen">
+
+    <div class="turn-timer" id="turn-timer">
+      <div class="turn-timer-ring" id="turn-timer-ring">
+        <svg viewBox="0 0 70 70">
+          <circle class="bg" cx="35" cy="35" r="30"></circle>
+          <circle class="progress" cx="35" cy="35" r="30" id="turn-timer-progress"></circle>
+        </svg>
+        <div class="turn-timer-value" id="turn-timer-value">15</div>
+      </div>
+    </div>
+
+    <div class="player-info hidden" id="player-info">
+      <div class="avatar avatar-sm" id="info-avatar">😀</div>
+      <div class="info-text">
+        <div class="name" id="info-name">Игрок</div>
+        <div class="lives" id="info-lives">❤️❤️❤️</div>
+      </div>
+    </div>
+
+    <div id="game-team-badge" class="self-center mb-1 px-4 py-1 rounded-full font-black text-[10px] tracking-widest"></div>
+
+    <div class="game-content">
+
+      <!-- УГОЛ 360 -->
+      <div class="control-card">
+        <div class="section-label">Угол · тяни</div>
+        <div class="angle-control" id="angle-control">
+          <div class="angle-hint" id="angle-hint">ВПЕРЁД</div>
+          <svg viewBox="0 0 240 240" id="angle-svg">
+            <circle class="angle-ring" cx="120" cy="120" r="100" />
+            <g id="angle-ticks"></g>
+            <circle class="angle-center-dot" cx="120" cy="120" r="8" />
+            <line class="angle-arrow" id="angle-arrow-line" x1="120" y1="120" x2="120" y2="40" />
+            <polygon class="angle-arrow-head" id="angle-arrow-head" points="120,30 108,52 132,52" />
+          </svg>
+          <div class="angle-value-badge" id="angle-value-badge">0°</div>
+        </div>
+      </div>
+
+      <!-- СИЛА -->
+      <div class="control-card">
+        <div class="section-label">Сила</div>
+        <div class="power-drag" id="power-drag">
+          <div class="power-drag-fill" id="power-drag-fill" style="width: 30%"></div>
+          <div class="power-drag-knob" id="power-drag-knob" style="left: 30%"></div>
+          <div class="power-drag-marks">
+            <span>0</span><span>50</span><span>100</span>
+          </div>
+          <div class="power-drag-hint" id="power-hint">СРЕДНЕ</div>
+          <div class="power-drag-value" id="power-value">30%</div>
+        </div>
+      </div>
+
+      <!-- СУПЕРЫ -->
+      <div class="super-panel hidden" id="super-panel">
+        <div class="super-header">
+          <div class="super-title">⚡ СУПЕРБРОСОК</div>
+          <div class="super-hearts" id="super-hearts-info">-1❤️</div>
+        </div>
+        <div id="super-penalty-info" class="hidden mb-1 text-center">
+          <span class="super-penalty">⚠ ШТРАФ ×2 — БОЛЬШАЯ КОМАНДА</span>
+        </div>
+        <div class="super-grid" id="super-grid"></div>
+      </div>
+
+    </div>
+
+    <button id="shoot-btn" class="shoot-btn self-center" disabled>БРОСОК</button>
+  </div>
+
+  <!-- SUPER MODAL -->
+  <div id="super-modal" class="super-modal hidden">
+    <div class="glass-panel p-5 rounded-3xl w-full max-w-sm">
+      <h2 class="text-lg font-black text-center mb-3 text-yellow-400 tracking-widest">ВЫБЕРИ СУПЕРБРОСОК</h2>
+      <div id="super-modal-list"></div>
+      <button id="super-cancel" class="w-full mt-3 py-3 rounded-xl bg-white/10 border border-white/20 font-bold text-white text-sm">ОТМЕНА</button>
+    </div>
+  </div>
+
+  <!-- WAIT -->
+  <div id="wait-overlay" class="overlay wait-overlay hidden">
+    <div class="text-5xl mb-4">⏳</div>
+    <h1 class="text-2xl font-black text-white mb-2 text-center">ХОД СОПЕРНИКА</h1>
+    <p class="text-sm text-gray-400 text-center px-8">СМОТРИ НА ЭКРАН!</p>
+    <div class="flex mt-5">
+      <div class="pulse-dot"></div>
+      <div class="pulse-dot" style="animation-delay:0.2s"></div>
+      <div class="pulse-dot" style="animation-delay:0.4s"></div>
+    </div>
+  </div>
+
+  <div id="preload-overlay" class="overlay wait-overlay hidden">
+    <p class="text-cyan-300 font-bold tracking-[0.3em] text-xs mb-3">ПРИГОТОВЬСЯ</p>
+    <div class="text-7xl font-black text-white mono" id="preload-count" style="text-shadow: 0 0 40px rgba(34,211,238,0.8);">10</div>
+    <p class="text-gray-400 text-xs mt-3">ИГРА НАЧНЁТСЯ СЕЙЧАС</p>
+  </div>
+
+  <div id="dead-overlay" class="overlay hidden">
+    <div class="text-7xl mb-4">💀</div>
+    <h1 class="text-3xl font-black text-white mb-3">ТЫ ВЫБЫЛ</h1>
+    <p class="text-sm text-gray-400 text-center px-8 mb-6">Твоя команда ещё сражается!<br>Жди окончания боя.</p>
+    <div class="flex flex-col gap-3 w-full max-w-xs">
+      <button id="watch-btn" class="py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-black text-white transition active:scale-95">
+        👀 СМОТРЕТЬ НА ТВ
+      </button>
+      <button id="leave-dead-btn" class="py-3 rounded-xl bg-white/10 border border-white/20 font-bold text-white/70 hover:bg-white/20 transition text-sm">
+        ЗАКРЫТЬ
+      </button>
+    </div>
+  </div>
+
+  <div id="result-overlay" class="overlay result-overlay hidden">
+    <div class="result-emoji" id="result-emoji">🏆</div>
+    <h1 class="result-title win" id="result-title">ПОБЕДА!</h1>
+    <p class="result-subtitle" id="result-subtitle">Твоя команда победила</p>
+
+    <div class="mt-8 px-8 text-center flex flex-col gap-3 w-full max-w-xs">
+      <p class="text-white/40 text-[10px] tracking-wider mb-2">ИГРА ЗАВЕРШЕНА</p>
+      <button
+        id="play-again-btn"
+        class="px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 font-black text-white hover:opacity-90 transition active:scale-95 text-base tracking-wider"
+      >
+        🎮 ИГРАТЬ ЕЩЁ
+      </button>
+      <button
+        id="result-close-btn"
+        class="px-8 py-3 rounded-xl bg-white/10 border border-white/20 font-bold text-white hover:bg-white/20 transition active:scale-95 text-sm"
+      >
+        ЗАКРЫТЬ
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal">
+    <div class="modal-card">
+      <div class="modal-icon" id="modal-icon">⚠️</div>
+      <div class="modal-title" id="modal-title">Подтверждение</div>
+      <div class="modal-text" id="modal-text"></div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="modal-cancel">ОТМЕНА</button>
+        <button class="modal-btn confirm" id="modal-confirm">ОК</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <div id="confetti-container"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onDisconnect, onValue, update, get, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXIR5Tv8lB6ivcGRC3yt1SC66MM6T5b_M",
+      authDomain: "endorphin-battle.firebaseapp.com",
+      databaseURL: "https://endorphin-battle-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "endorphin-battle",
+      storageBucket: "endorphin-battle.firebasestorage.app",
+      messagingSenderId: "185259733030",
+      appId: "1:185259733030:web:d72a89a436880973e636e7"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const gameRef = ref(db, 'games/battle_1');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const team = urlParams.get('team') || 'red';
+    const isRed = team === 'red';
+
+    document.body.classList.add(isRed ? 'team-red' : 'team-blue');
+
+    const storageKey = `endorphin_playerId_${team}`;
+    let playerId = localStorage.getItem(storageKey) || 'p_' + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem(storageKey, playerId);
+
+    const joinedKey = `endorphin_joined_${team}_${playerId}`;
+    // ВАЖНО: восстанавливаем флаг из localStorage, чтобы рефреш не выкидывал на экран имени
+    let hasJoined = false;
+    try { hasJoined = localStorage.getItem(joinedKey) === '1'; } catch {}
+
+    const nameStorageKey = `endorphin_name_${team}`;
+    const emojiStorageKey = `endorphin_emoji_${team}`;
+
+    const playerRef = ref(db, `games/battle_1/players/${team}/${playerId}`);
+    const roomRef = ref(db, `games/battle_1/room/${team}/${playerId}`);
+    const aimRef = ref(db, `games/battle_1/aim/${playerId}`);
+
+    const TURN_TIME = 15;
+    const FORM_TIME = 1500;
+    const NAME_MAX = 16;
+    const HEARTBEAT_MS = 10000;
+
+    const EMOJIS = [
+      '😀','😎','🥳','🤠',
+      '😺','🐯','🦊','🐼',
+      '🐸','🦁','🐵','🦄',
+      '🐻','🐨','🐹','🐰'
+    ];
+
+    const SUPERS = {
+      fan: { id: 'fan', emoji: '🌪', name: 'ВЕЕР', desc: '6 снежков ±30°', cost: 1, count: 6 },
+      shotgun: { id: 'shotgun', emoji: '💥', name: 'ДРОБОВИК', desc: '8 снежков ±10°', cost: 1, count: 8 },
+      chaos: { id: 'chaos', emoji: '🎲', name: 'ХАОС', desc: '6 снежков рандом', cost: 1, count: 6 },
+      nuke: { id: 'nuke', emoji: '☄️', name: 'ЯДЕРКА', desc: '1 снежок, 3❤️ урона', cost: 2, count: 1 }
+    };
+
+    let isMyTurn = false;
+    let currentAngle = 0;
+    let currentPower = 30;
+    let isShooting = false;
+    let myName = '';
+    let myEmoji = '😀';
+    let gameStatus = 'lobby';
+    let lastPreloadValue = null;
+    let myLives = 3;
+    let isUnfairMode = false;
+    let myTeamMax = 1;
+    let enemyTeamMax = 1;
+    let costMultiplier = 1;
+    let turnTimerInterval = null;
+    let turnDeadline = 0;
+    let meAlive = true;
+
+    let isEnsuringPosition = false;
+    let lastSuperPanelHash = '';
+
+    let aimSyncTimeout = null;
+    let lastAimSent = null;
+
+    let lastToastKey = '';
+    let lastToastAt = 0;
+
+    // turnOrder — массив ID в порядке хода. Хранится в battle_1/turnOrder.
+    // Создаётся автоматически при первом ходе, если его нет.
+    let turnOrder = null;
+    let turnOrderBuilding = false;
+
+    let heartbeatTimer = null;
+
+    // ============================================================
+    // ЗВУК
+    // ============================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function beep(freq = 800, duration = 0.08, type = 'sine', volume = 0.15) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+    function playClick() { beep(600, 0.04, 'square', 0.06); }
+    function playTurnStart() { beep(880, 0.1, 'sine', 0.15); setTimeout(() => beep(1320, 0.12, 'sine', 0.15), 90); }
+    function playShoot() { beep(400, 0.08, 'sawtooth', 0.1); setTimeout(() => beep(220, 0.12, 'sawtooth', 0.08), 60); }
+    function playSuper() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.1, 'sine', 0.13), i * 60)); }
+    function playTick() { beep(1200, 0.03, 'square', 0.08); }
+    function playError() { beep(200, 0.12, 'sawtooth', 0.1); }
+    function playVictory() { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.15, 'sine', 0.16), i * 100)); }
+    function playDefeat() { [400, 300, 220, 165].forEach((f, i) => setTimeout(() => beep(f, 0.15, 'sine', 0.13), i * 120)); }
+
+    const vibrate = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
+    const showOverlay = (id) => document.getElementById(id).classList.remove('hidden');
+    const hideOverlay = (id) => document.getElementById(id).classList.add('hidden');
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function setAvatarEmoji(el, emoji) {
+      el.innerText = emoji || '😀';
+      el.style.background = 'rgba(0,0,0,0.35)';
+    }
+
+    function showToast(message, type = 'info') {
+      const now = Date.now();
+      const key = `${type}:${message}`;
+      // Debounce одинаковых сообщений — чтобы не спамило при сетевых лагах
+      if (key === lastToastKey && now - lastToastAt < 1500) return;
+      lastToastKey = key;
+      lastToastAt = now;
+
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      toast.innerText = `${icons[type] || ''} ${message}`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2800);
+    }
+
+    let modalResolver = null;
+    function showModal({ icon = '⚠️', title = '', text = '', confirmText = 'ОК', cancelText = 'ОТМЕНА', danger = false }) {
+      return new Promise(resolve => {
+        modalResolver = resolve;
+        document.getElementById('modal-icon').innerText = icon;
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-text').innerText = text;
+        const c = document.getElementById('modal-confirm');
+        c.innerText = confirmText;
+        c.className = `modal-btn ${danger ? 'danger' : 'confirm'}`;
+        document.getElementById('modal-cancel').innerText = cancelText;
+        document.getElementById('modal').classList.remove('hidden');
+      });
+    }
+    function closeModal(result) {
+      document.getElementById('modal').classList.add('hidden');
+      if (modalResolver) { modalResolver(result); modalResolver = null; }
+    }
+    document.getElementById('modal-confirm').onclick = () => { playClick(); closeModal(true); };
+    document.getElementById('modal-cancel').onclick = () => { playClick(); closeModal(false); };
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') { playClick(); closeModal(false); }
+    });
+
+    // ============================================================
+    // ВЫБОР ЭМОДЗИ
+    // ============================================================
+    function buildEmojiGrid() {
+      const grid = document.getElementById('emoji-grid');
+      grid.innerHTML = '';
+      const savedEmoji = localStorage.getItem(emojiStorageKey);
+      myEmoji = savedEmoji && EMOJIS.includes(savedEmoji) ? savedEmoji : EMOJIS[0];
+
+      EMOJIS.forEach(e => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-btn' + (e === myEmoji ? ' selected' : '');
+        btn.innerText = e;
+        btn.onclick = () => {
+          playClick();
+          myEmoji = e;
+          grid.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          vibrate(15);
+        };
+        grid.appendChild(btn);
+      });
+    }
+    buildEmojiGrid();
+
+    async function ensureMyPosition() {
+      if (isEnsuringPosition) return;
+      isEnsuringPosition = true;
+      try {
+        const snap = await get(playerRef);
+        const me = snap.val();
+        if (!me) return;
+        if (me.posX !== undefined && me.posY !== undefined) return;
+
+        const teamSnap = await get(ref(db, `games/battle_1/players/${team}`));
+        const teamPlayers = teamSnap.val() || {};
+        const usedY = [];
+        Object.values(teamPlayers).forEach(p => { if (p.posY !== undefined) usedY.push(p.posY); });
+
+        let posX, posY, attempts = 0;
+        do {
+          posX = isRed ? (5 + Math.random() * 15) : (80 + Math.random() * 15);
+          posY = 20 + Math.random() * 60;
+          attempts++;
+        } while (usedY.some(y => Math.abs(y - posY) < 10) && attempts < 50);
+
+        await update(playerRef, { posX, posY });
+      } finally {
+        isEnsuringPosition = false;
+      }
+    }
+
+    // ============================================================
+    // HEARTBEAT — чтобы mod.html мог видеть, что игрок жив
+    // ============================================================
+    function startHeartbeat() {
+      stopHeartbeat();
+      const tick = () => {
+        if (!hasJoined) return;
+        const inPlayers = currentData?.players?.[team]?.[playerId];
+        const inRoom = currentData?.room?.[team]?.[playerId];
+        if (!inPlayers && !inRoom) return;
+        const targetRef = inPlayers ? playerRef : roomRef;
+        update(targetRef, { lastSeen: Date.now() }).catch(() => {});
+      };
+      tick();
+      heartbeatTimer = setInterval(tick, HEARTBEAT_MS);
+    }
+    function stopHeartbeat() {
+      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    }
+
+    // ============================================================
+    // JOIN
+    // ============================================================
+    async function joinGame() {
+      const nameInput = document.getElementById('input-name');
+      let name = nameInput.value.trim() || 'Игрок';
+      const errorEl = document.getElementById('join-error');
+
+      if (name.length < 2) {
+        playError();
+        errorEl.innerText = 'Имя должно быть не короче 2 символов';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      if (name.length > NAME_MAX) name = name.substring(0, NAME_MAX);
+
+      myName = name;
+      if (!myEmoji) myEmoji = EMOJIS[0];
+      errorEl.classList.add('hidden');
+      playClick();
+
+      try {
+        const playersSnap = await get(playerRef);
+        const existingPlayer = playersSnap.val();
+
+        if (existingPlayer) {
+          // Уже в игре — просто обновляем имя/эмодзи/connected
+          await update(playerRef, { name, emoji: myEmoji, connected: true });
+          // Если случайно остался дубль в room — удаляем
+          try { await remove(roomRef); } catch {}
+        } else {
+          const roomSnap = await get(roomRef);
+          const existingRoom = roomSnap.val();
+          if (existingRoom) {
+            await update(roomRef, {
+              name, emoji: myEmoji,
+              joinedAt: existingRoom.joinedAt || Date.now(),
+              lastSeen: Date.now()
+            });
+          } else {
+            await set(roomRef, {
+              name, emoji: myEmoji,
+              joinedAt: Date.now(),
+              lastSeen: Date.now()
+            });
+          }
+        }
+
+        onDisconnect(playerRef).update({ connected: false });
+        onDisconnect(roomRef).remove();
+        onDisconnect(aimRef).remove();
+
+        hasJoined = true;
+        localStorage.setItem(joinedKey, '1');
+        localStorage.setItem(nameStorageKey, name);
+        localStorage.setItem(emojiStorageKey, myEmoji);
+        vibrate(50);
+        startHeartbeat();
+
+        document.getElementById('join-screen').classList.add('hidden');
+        showRoomScreenPlaceholder();
+      } catch (e) {
+        playError();
+        errorEl.innerText = 'Ошибка: ' + e.message;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function showRoomScreenPlaceholder() {
+      document.getElementById('join-screen').classList.add('hidden');
+      document.getElementById('room-screen').classList.remove('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('player-info').classList.add('hidden');
+
+      document.getElementById('room-status').innerText = '⏳ ПОДКЛЮЧАЕМСЯ...';
+      document.getElementById('room-playing-list').innerHTML =
+        `<div class="text-center text-white/40 text-sm italic py-2">Загрузка...</div>`;
+      document.getElementById('room-waiting-list').innerHTML =
+        `<div class="text-center text-white/40 text-sm italic py-2">Загрузка...</div>`;
+    }
+
+    document.getElementById('join-btn').onclick = joinGame;
+    document.getElementById('input-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinGame();
+    });
+
+    const savedName = localStorage.getItem(nameStorageKey);
+    if (savedName) document.getElementById('input-name').value = savedName;
+
+    document.addEventListener('click', () => { getAudioCtx(); }, { once: true });
+    document.addEventListener('touchstart', () => { getAudioCtx(); }, { once: true });
+
+    function updateTeamBadges() {
+      const color = isRed
+        ? 'bg-red-500/20 text-red-300 border-red-500/50'
+        : 'bg-blue-500/20 text-blue-300 border-blue-500/50';
+      const label = isRed ? '🔴 КРАСНЫЕ' : '🔵 СИНИЕ';
+
+      const joinBadge = document.getElementById('team-badge');
+      joinBadge.className = `mb-4 px-5 py-1.5 rounded-full font-black text-xs tracking-wider border-2 ${color}`;
+      joinBadge.innerText = label;
+
+      const gameBadge = document.getElementById('game-team-badge');
+      gameBadge.className = `self-center mb-1 px-4 py-1 rounded-full font-black text-[10px] tracking-widest border-2 ${color}`;
+      gameBadge.innerText = label;
+    }
+    updateTeamBadges();
+
+    // ============================================================
+    // УГОЛ — ПРОСТОЙ 360° ДЖОЙСТИК
+    // ============================================================
+    const ANGLE_CX = 120;
+    const ANGLE_CY = 120;
+    const ANGLE_R = 100;
+    const ARROW_LENGTH = 85;
+
+    const angleSvg = document.getElementById('angle-svg');
+    const angleControl = document.getElementById('angle-control');
+    const angleArrowLine = document.getElementById('angle-arrow-line');
+    const angleArrowHead = document.getElementById('angle-arrow-head');
+    const angleValueBadge = document.getElementById('angle-value-badge');
+    const angleHint = document.getElementById('angle-hint');
+
+    function drawAngleTicks() {
+      const group = document.getElementById('angle-ticks');
+      group.innerHTML = '';
+      for (let a = 0; a < 360; a += 15) {
+        const isMajor = a % 90 === 0;
+        const rad = (a * Math.PI) / 180;
+        const outerR = ANGLE_R;
+        const innerR = isMajor ? ANGLE_R - 16 : ANGLE_R - 8;
+        const x1 = ANGLE_CX + Math.cos(rad) * outerR;
+        const y1 = ANGLE_CY - Math.sin(rad) * outerR;
+        const x2 = ANGLE_CX + Math.cos(rad) * innerR;
+        const y2 = ANGLE_CY - Math.sin(rad) * innerR;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('class', isMajor ? 'angle-tick-major' : 'angle-tick');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        group.appendChild(line);
+      }
+    }
+
+    function updateAngleVisual() {
+      const a = currentAngle;
+      const rad = (a * Math.PI) / 180;
+      const endX = ANGLE_CX + Math.cos(rad) * ARROW_LENGTH;
+      const endY = ANGLE_CY - Math.sin(rad) * ARROW_LENGTH;
+
+      angleArrowLine.setAttribute('x2', endX);
+      angleArrowLine.setAttribute('y2', endY);
+
+      const headSize = 14;
+      const headBack = 10;
+      const backX = ANGLE_CX + Math.cos(rad) * (ARROW_LENGTH - headBack);
+      const backY = ANGLE_CY - Math.sin(rad) * (ARROW_LENGTH - headBack);
+      const perpX = -Math.sin(rad) * headSize / 2;
+      const perpY = -Math.cos(rad) * headSize / 2;
+
+      angleArrowHead.setAttribute('points', `
+        ${endX},${endY}
+        ${backX + perpX},${backY + perpY}
+        ${backX - perpX},${backY - perpY}
+      `);
+
+      angleValueBadge.innerText = Math.round(a) + '°';
+
+      const displayAngle = isRed ? a : (180 - a + 360) % 360;
+      let hint;
+      if (displayAngle < 22 || displayAngle > 338) hint = 'ВПЕРЁД';
+      else if (displayAngle < 67) hint = 'ВВЕРХ-ВПЕРЁД';
+      else if (displayAngle < 112) hint = 'ВВЕРХ';
+      else if (displayAngle < 157) hint = 'ВВЕРХ-НАЗАД';
+      else if (displayAngle < 202) hint = 'НАЗАД';
+      else if (displayAngle < 247) hint = 'ВНИЗ-НАЗАД';
+      else if (displayAngle < 292) hint = 'ВНИЗ';
+      else hint = 'ВНИЗ-ВПЕРЁД';
+      angleHint.innerText = hint;
+    }
+
+    let isDraggingAngle = false;
+
+    function pointerToAngle(clientX, clientY) {
+      const rect = angleSvg.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 240;
+      const y = ((clientY - rect.top) / rect.height) * 240;
+
+      const dx = x - ANGLE_CX;
+      const dy = ANGLE_CY - y;
+      let deg = Math.atan2(dy, dx) * 180 / Math.PI;
+      if (deg < 0) deg += 360;
+      return deg;
+    }
+
+    function handleAngleMove(clientX, clientY) {
+      if (!isMyTurn || isShooting) return;
+      const deg = pointerToAngle(clientX, clientY);
+      const newAngle = Math.round(deg) % 360;
+      if (newAngle !== currentAngle) {
+        currentAngle = newAngle;
+        updateAngleVisual();
+        syncAimToFirebase();
+        vibrate(4);
+      }
+    }
+
+    angleControl.addEventListener('pointerdown', (e) => {
+      if (!isMyTurn || isShooting) return;
+      isDraggingAngle = true;
+      angleControl.setPointerCapture(e.pointerId);
+      handleAngleMove(e.clientX, e.clientY);
+      vibrate(8);
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    angleControl.addEventListener('pointermove', (e) => {
+      if (!isDraggingAngle) return;
+      handleAngleMove(e.clientX, e.clientY);
+      e.preventDefault();
+    });
+    angleControl.addEventListener('pointerup', (e) => {
+      isDraggingAngle = false;
+      try { angleControl.releasePointerCapture(e.pointerId); } catch {}
+    });
+    angleControl.addEventListener('pointercancel', () => { isDraggingAngle = false; });
+
+    // ============================================================
+    // СИЛА
+    // ============================================================
+    const powerDrag = document.getElementById('power-drag');
+    const powerDragFill = document.getElementById('power-drag-fill');
+    const powerDragKnob = document.getElementById('power-drag-knob');
+    const powerValue = document.getElementById('power-value');
+    const powerHint = document.getElementById('power-hint');
+
+    let isDraggingPower = false;
+
+    function setPowerFromClientX(clientX) {
+      if (!isMyTurn || isShooting) return;
+      const rect = powerDrag.getBoundingClientRect();
+      let ratio = (clientX - rect.left) / rect.width;
+      ratio = clamp(ratio, 0.1, 1);
+      const newPower = Math.round(ratio * 100);
+      if (newPower !== currentPower) {
+        currentPower = newPower;
+        updatePowerDisplay();
+        syncAimToFirebase();
+        vibrate(5);
+      }
+    }
+
+    function updatePowerDisplay() {
+      powerValue.innerText = currentPower + '%';
+      powerDragFill.style.width = currentPower + '%';
+      powerDragKnob.style.left = currentPower + '%';
+      let hint;
+      if (currentPower < 30) hint = 'СЛАБО';
+      else if (currentPower < 60) hint = 'СРЕДНЕ';
+      else if (currentPower < 85) hint = 'СИЛЬНО';
+      else hint = 'МАКС';
+      powerHint.innerText = hint;
+    }
+
+    powerDrag.addEventListener('pointerdown', (e) => {
+      if (!isMyTurn || isShooting) return;
+      isDraggingPower = true;
+      powerDrag.setPointerCapture(e.pointerId);
+      setPowerFromClientX(e.clientX);
+      vibrate(10);
+      e.preventDefault();
+    });
+    powerDrag.addEventListener('pointermove', (e) => {
+      if (!isDraggingPower) return;
+      setPowerFromClientX(e.clientX);
+      e.preventDefault();
+    });
+    powerDrag.addEventListener('pointerup', (e) => {
+      isDraggingPower = false;
+      try { powerDrag.releasePointerCapture(e.pointerId); } catch {}
+    });
+    powerDrag.addEventListener('pointercancel', () => { isDraggingPower = false; });
+
+    function syncAimToFirebase() {
+      if (!isMyTurn) return;
+      if (aimSyncTimeout) return;
+      aimSyncTimeout = setTimeout(() => {
+        aimSyncTimeout = null;
+        const aimData = {
+          angle: currentAngle,
+          power: currentPower,
+          team,
+          name: myName,
+          time: Date.now()
+        };
+        if (lastAimSent &&
+            Math.abs(lastAimSent.angle - aimData.angle) < 1 &&
+            Math.abs(lastAimSent.power - aimData.power) < 2) return;
+        lastAimSent = aimData;
+        update(aimRef, aimData).catch(() => {});
+      }, 60);
+    }
+
+    function startTurnTimer() {
+      stopTurnTimer();
+      turnDeadline = Date.now() + TURN_TIME * 1000;
+      const timerEl = document.getElementById('turn-timer');
+      const progressEl = document.getElementById('turn-timer-progress');
+      const valueEl = document.getElementById('turn-timer-value');
+      const ringEl = document.getElementById('turn-timer-ring');
+
+      timerEl.classList.add('active');
+      const TIMER_C = 2 * Math.PI * 30;
+      progressEl.style.strokeDasharray = TIMER_C;
+      progressEl.style.strokeDashoffset = 0;
+      let lastSec = -1;
+
+      turnTimerInterval = setInterval(() => {
+        const remaining = Math.max(0, turnDeadline - Date.now());
+        const sec = Math.ceil(remaining / 1000);
+        const ratio = remaining / (TURN_TIME * 1000);
+        progressEl.style.strokeDashoffset = TIMER_C * (1 - ratio);
+
+        if (sec !== lastSec) {
+          valueEl.innerText = sec;
+          lastSec = sec;
+          if (sec <= 3 && sec > 0) {
+            ringEl.classList.add('danger');
+            vibrate(30);
+            playTick();
+          } else {
+            ringEl.classList.remove('danger');
+          }
+        }
+
+        if (remaining <= 0) {
+          stopTurnTimer();
+          // ВАЖНО: проверяем свежий activePlayerId — вдруг ход уже перешёл
+          if (isMyTurn && !isShooting && currentData?.activePlayerId === playerId) {
+            autoShoot();
+          }
+        }
+      }, 100);
+    }
+
+    function stopTurnTimer() {
+      if (turnTimerInterval) { clearInterval(turnTimerInterval); turnTimerInterval = null; }
+      document.getElementById('turn-timer').classList.remove('active');
+      document.getElementById('turn-timer-ring').classList.remove('danger');
+    }
+
+    async function autoShoot() {
+      if (!isMyTurn || isShooting) return;
+      if (currentData?.activePlayerId !== playerId) return;
+      vibrate([100, 50, 100]);
+      playError();
+      const notif = document.createElement('div');
+      notif.className = 'fixed top-1/3 left-1/2 -translate-x-1/2 bg-red-500/90 text-white px-5 py-2 rounded-xl font-black text-sm z-[150] animate-shake';
+      notif.innerText = '⏰ ВРЕМЯ ВЫШЛО!';
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 1500);
+      await executeShot();
+    }
+
+    function getSuperCost(baseCost) { return baseCost * costMultiplier; }
+
+    function updateSuperPanel() {
+      const panel = document.getElementById('super-panel');
+      if (!isUnfairMode) { panel.classList.add('hidden'); return; }
+      panel.classList.remove('hidden');
+
+      const hash = `${myLives}_${isMyTurn}_${isShooting}_${costMultiplier}`;
+      if (hash === lastSuperPanelHash) return;
+      lastSuperPanelHash = hash;
+
+      const penaltyEl = document.getElementById('super-penalty-info');
+      if (costMultiplier > 1) {
+        penaltyEl.classList.remove('hidden');
+        penaltyEl.innerHTML = `<span class="super-penalty">⚠ ШТРАФ ×${costMultiplier} — БОЛЬШАЯ КОМАНДА</span>`;
+      } else {
+        penaltyEl.classList.add('hidden');
+      }
+
+      document.getElementById('super-hearts-info').innerText = costMultiplier > 1
+        ? `×${costMultiplier}`
+        : `-1❤️`;
+
+      const grid = document.getElementById('super-grid');
+      grid.innerHTML = '';
+      Object.values(SUPERS).forEach(si => {
+        const actualCost = getSuperCost(si.cost);
+        const canUse = (myLives - actualCost) >= 1 && isMyTurn && !isShooting;
+        const btn = document.createElement('button');
+        btn.className = 'super-btn' + (canUse ? ' can-use' : '');
+        btn.disabled = !canUse;
+        const penaltyCls = actualCost > si.cost ? ' penalty' : '';
+        btn.innerHTML = `
+          <span class="super-emoji">${si.emoji}</span>
+          <span class="super-cost${penaltyCls}">-${actualCost}❤️</span>
+        `;
+        btn.onclick = () => openSuperModal(si);
+        grid.appendChild(btn);
+      });
+    }
+
+    function openSuperModal(superItem) {
+      if (!isMyTurn || isShooting) return;
+      const actualCost = getSuperCost(superItem.cost);
+      if ((myLives - actualCost) < 1) return;
+      playClick();
+      document.getElementById('super-modal').classList.remove('hidden');
+
+      const list = document.getElementById('super-modal-list');
+      list.innerHTML = `
+        <div class="text-center mb-4">
+          <div class="text-5xl mb-2">${superItem.emoji}</div>
+          <div class="text-xl font-black text-yellow-400">${superItem.name}</div>
+          <div class="text-sm text-gray-300 mt-1">${superItem.desc}</div>
+          <div class="text-yellow-400 font-bold mt-2">Стоимость: ${actualCost} ❤️</div>
+          ${costMultiplier > 1 ? `<div class="text-xs text-red-400 mt-1">⚠ Штраф за большинство: ×${costMultiplier}</div>` : ''}
+        </div>
+        <button id="super-confirm" class="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl font-black text-base text-black">
+          ПРИМЕНИТЬ
+        </button>
+      `;
+      document.getElementById('super-confirm').onclick = () => {
+        closeSuperModal();
+        executeSuperShot(superItem);
+      };
+    }
+
+    function closeSuperModal() {
+      document.getElementById('super-modal').classList.add('hidden');
+    }
+    document.getElementById('super-cancel').onclick = () => { playClick(); closeSuperModal(); };
+
+    function generateSuperShots(superItem) {
+      const shots = [];
+      if (superItem.id === 'fan') {
+        for (let i = 0; i < superItem.count; i++) {
+          shots.push({
+            angle: (currentAngle + (Math.random() - 0.5) * 60 + 360) % 360,
+            power: clamp(currentPower + (Math.random() - 0.5) * 40, 20, 100)
+          });
+        }
+      } else if (superItem.id === 'shotgun') {
+        for (let i = 0; i < superItem.count; i++) {
+          shots.push({
+            angle: (currentAngle + (Math.random() - 0.5) * 20 + 360) % 360,
+            power: clamp(currentPower + (Math.random() - 0.5) * 10, 20, 100)
+          });
+        }
+      } else if (superItem.id === 'chaos') {
+        const same = Math.random() < 0.1;
+        const sameAngle = Math.random() * 360;
+        const samePower = 20 + Math.random() * 80;
+        for (let i = 0; i < superItem.count; i++) {
+          shots.push({
+            angle: same ? sameAngle : Math.random() * 360,
+            power: same ? samePower : 20 + Math.random() * 80
+          });
+        }
+      } else if (superItem.id === 'nuke') {
+        shots.push({ angle: currentAngle, power: currentPower, damage: 3 });
+      }
+      return shots;
+    }
+
+    async function executeShot() {
+      if (isShooting) return;
+      playShoot();
+      await doShot([{ angle: currentAngle, power: currentPower }], false, null);
+    }
+
+    async function executeSuperShot(superItem) {
+      if (isShooting) return;
+      const actualCost = getSuperCost(superItem.cost);
+
+      // Атомарно списываем жизни — защита от двойного клика и гонок
+      let newLives = myLives;
+      try {
+        const result = await runTransaction(ref(db, `games/battle_1/players/${team}/${playerId}/lives`), (current) => {
+          const cur = typeof current === 'number' ? current : myLives;
+          if (cur - actualCost < 1) return cur; // отказ
+          return cur - actualCost;
+        });
+        if (!result.committed) {
+          playError();
+          showToast('Недостаточно жизней', 'error');
+          return;
+        }
+        newLives = result.snapshot.val();
+        if (typeof newLives !== 'number' || (myLives - newLives) !== actualCost) {
+          // транзакция не списала — значит, не хватает
+          if (newLives === myLives) {
+            playError();
+            showToast('Недостаточно жизней', 'error');
+            return;
+          }
+        }
+      } catch (e) {
+        showToast('Ошибка: ' + e.message, 'error');
+        return;
+      }
+
+      myLives = newLives;
+      const shots = generateSuperShots(superItem);
+      vibrate([60, 30, 60, 30, 100]);
+      playSuper();
+      await doShot(shots, true, superItem.id);
+    }
+
+    // ============================================================
+    // TURN ORDER
+    // ============================================================
+    // Строит turnOrder из текущих players, если его нет.
+    // Вызывается только если activePlayerId === playerId и preloadDone.
+    async function buildTurnOrderIfNeeded(data) {
+      if (turnOrder || turnOrderBuilding) return;
+      if (data?.turnOrder) { turnOrder = data.turnOrder; return; }
+      if (data?.status !== 'playing' || !data?.preloadDone) return;
+      if (data?.activePlayerId !== playerId) return;
+
+      turnOrderBuilding = true;
+      try {
+        const playersSnap = await get(ref(db, 'games/battle_1/players'));
+        const playersData = playersSnap.val() || {};
+
+        const all = [
+          ...Object.entries(playersData.red || {}).map(([id, p]) => ({ id, team: 'red', joinedAt: p.joinedAt || 0 })),
+          ...Object.entries(playersData.blue || {}).map(([id, p]) => ({ id, team: 'blue', joinedAt: p.joinedAt || 0 }))
+        ].sort((a, b) => a.joinedAt - b.joinedAt);
+
+        const order = all.map(p => p.id);
+        if (order.length === 0) return;
+
+        await set(ref(db, 'games/battle_1/turnOrder'), order);
+        turnOrder = order;
+      } catch (e) {
+        // не критично — сработает fallback
+      } finally {
+        turnOrderBuilding = false;
+      }
+    }
+
+    // Возвращает следующего живого игрока по turnOrder (с переходом на другую команду).
+    // Если turnOrder нет — fallback на старую логику.
+    function findNextPlayer(data) {
+      const players = data?.players || {};
+      const isAlive = (p) => p && p.alive && p.lives > 0;
+
+      if (Array.isArray(turnOrder) && turnOrder.length > 0) {
+        const idx = turnOrder.indexOf(playerId);
+        if (idx !== -1) {
+          for (let step = 1; step <= turnOrder.length; step++) {
+            const nextId = turnOrder[(idx + step) % turnOrder.length];
+            const nextTeam = players.red?.[nextId] ? 'red' : (players.blue?.[nextId] ? 'blue' : null);
+            if (!nextTeam) continue;
+            const nextPlayer = players[nextTeam]?.[nextId];
+            if (isAlive(nextPlayer)) {
+              return { id: nextId, team: nextTeam, name: nextPlayer.name };
+            }
+          }
+        }
+      }
+
+      // Fallback: старая логика
+      const myTeamPlayers = Object.entries(players[team] || {}).filter(([id, p]) => isAlive(p));
+      const myIdx = myTeamPlayers.findIndex(([id]) => id === playerId);
+      if (myIdx !== -1 && myIdx < myTeamPlayers.length - 1) {
+        const [id, p] = myTeamPlayers[myIdx + 1];
+        return { id, team, name: p.name };
+      }
+      const enemyTeam = Object.entries(players[isRed ? 'blue' : 'red'] || {}).filter(([id, p]) => isAlive(p));
+      if (enemyTeam.length > 0) {
+        const [id, p] = enemyTeam[0];
+        return { id, team: isRed ? 'blue' : 'red', name: p.name };
+      }
+      return null;
+    }
+
+    // ============================================================
+    // ВЫСТРЕЛ
+    // ============================================================
+    async function doShot(shots, isSuper, superType) {
+      isShooting = true;
+      stopTurnTimer();
+      vibrate([30, 30, 60]);
+
+      const btn = document.getElementById('shoot-btn');
+      btn.disabled = true;
+      remove(aimRef).catch(() => {});
+
+      const now = Date.now();
+      const shotData = {
+        team,
+        shooterId: playerId,
+        shots: shots.map(s => ({ angle: s.angle, power: s.power, damage: s.damage || 1 })),
+        time: now,
+        state: 'forming',
+        formTime: now,
+        formDuration: FORM_TIME,
+        turnDuration: TURN_TIME,
+        isSuper: isSuper || false,
+        superType: superType || null
+      };
+
+      try {
+        await push(ref(db, 'games/battle_1/shots'), shotData);
+        await set(ref(db, 'games/battle_1/last_shot'), shotData);
+      } catch (e) {
+        showToast('Ошибка выстрела: ' + e.message, 'error');
+        isShooting = false;
+        if (isMyTurn) btn.disabled = false;
+        return;
+      }
+
+      setTimeout(async () => {
+        try {
+          await update(ref(db, 'games/battle_1/last_shot'), {
+            state: 'flying',
+            flyTime: Date.now()
+          });
+        } catch {}
+      }, FORM_TIME);
+
+      setTimeout(async () => {
+        try {
+          // Берём свежие данные для поиска следующего
+          const snap = await get(ref(db, 'games/battle_1'));
+          const fresh = snap.val() || {};
+          const next = findNextPlayer(fresh);
+          if (next) {
+            await update(gameRef, {
+              activePlayerId: next.id,
+              turn: { team: next.team, name: next.name }
+            });
+          }
+        } catch (e) {
+          showToast('Ошибка хода: ' + e.message, 'error');
+        }
+
+        isShooting = false;
+        if (isMyTurn) btn.disabled = false;
+      }, FORM_TIME + 500);
+    }
+
+    document.getElementById('shoot-btn').onclick = async () => {
+      if (!isMyTurn || isShooting || gameStatus !== 'playing') return;
+      await executeShot();
+    };
+
+    // ============================================================
+    // РЕНДЕР КОМНАТЫ
+    // ============================================================
+    function renderRoom(data) {
+      const room = data.room || {};
+      const players = data.players || {};
+
+      const playingList = document.getElementById('room-playing-list');
+      const playingAll = [
+        ...Object.entries(players.red || {}).map(([id, p]) => ({ ...p, team: 'red', id })),
+        ...Object.entries(players.blue || {}).map(([id, p]) => ({ ...p, team: 'blue', id }))
+      ];
+
+      if (playingAll.length === 0) {
+        playingList.innerHTML = `<div class="text-center text-white/30 text-sm italic py-2">Ещё никто не играет</div>`;
+      } else {
+        playingList.innerHTML = playingAll.map(p => `
+          <div class="room-player-row">
+            <div class="avatar avatar-md">${escapeHtml(p.emoji || '😀')}</div>
+            <div class="room-player-name">${escapeHtml(p.name)}</div>
+            <div class="room-player-badge playing">В ИГРЕ</div>
+          </div>
+        `).join('');
+      }
+
+      const waitingList = document.getElementById('room-waiting-list');
+      const waitingAll = [
+        ...Object.entries(room.red || {}).map(([id, p]) => ({ ...p, team: 'red', id })),
+        ...Object.entries(room.blue || {}).map(([id, p]) => ({ ...p, team: 'blue', id }))
+      ].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+      if (waitingAll.length === 0) {
+        waitingList.innerHTML = `<div class="text-center text-white/30 text-sm italic py-2">Пусто</div>`;
+      } else {
+        waitingList.innerHTML = waitingAll.map(p => {
+          const isMe = p.id === playerId;
+          return `
+            <div class="room-player-row ${isMe ? 'me' : ''}">
+              <div class="avatar avatar-md">${escapeHtml(p.emoji || '😀')}</div>
+              <div class="room-player-name">${escapeHtml(p.name)}${isMe ? ' (ты)' : ''}</div>
+              <div class="room-player-badge waiting">ЖДЁТ</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Режим и счётчики
+      const modeInfoEl = document.getElementById('room-mode-info');
+      const mode = data.mode || '1v1';
+      const parts = mode.split('v');
+      const redMax = parseInt(parts[0]) || 1;
+      const blueMax = parseInt(parts[1]) || 1;
+      const redNow = Object.keys(players.red || {}).length + Object.keys(room.red || {}).length;
+      const blueNow = Object.keys(players.blue || {}).length + Object.keys(room.blue || {}).length;
+      const redMissing = Math.max(0, redMax - redNow);
+      const blueMissing = Math.max(0, blueMax - blueNow);
+
+      if (redMissing === 0 && blueMissing === 0) {
+        modeInfoEl.innerText = `✅ ${redMax} vs ${blueMax} — все на месте`;
+        modeInfoEl.style.color = '#22c55e';
+      } else {
+        const missing = [];
+        if (redMissing > 0) missing.push(`🔴 ещё ${redMissing}`);
+        if (blueMissing > 0) missing.push(`🔵 ещё ${blueMissing}`);
+        modeInfoEl.innerText = `Режим ${redMax} vs ${blueMax} · ждём: ${missing.join(', ')}`;
+        modeInfoEl.style.color = 'rgba(251, 191, 36, 0.9)';
+      }
+
+      const statusEl = document.getElementById('room-status');
+      if (data.screen === 'qr') statusEl.innerText = '📱 СКАНИРУЙ И ЖДИ';
+      else if (data.screen === 'game') statusEl.innerText = '🎮 ИГРА ИДЁТ';
+      else statusEl.innerText = '⏳ ОЖИДАНИЕ';
+    }
+
+    function showJoinScreen() {
+      document.getElementById('join-screen').classList.remove('hidden');
+      document.getElementById('room-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('player-info').classList.add('hidden');
+      hideOverlay('dead-overlay');
+      hideOverlay('wait-overlay');
+      hideOverlay('preload-overlay');
+      hideOverlay('result-overlay');
+    }
+    function showRoomScreen(data) {
+      document.getElementById('join-screen').classList.add('hidden');
+      document.getElementById('room-screen').classList.remove('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('player-info').classList.add('hidden');
+      renderRoom(data);
+    }
+    function showGameScreen(data) {
+      document.getElementById('join-screen').classList.add('hidden');
+      document.getElementById('room-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('player-info').classList.remove('hidden');
+
+      const me = data.players?.[team]?.[playerId];
+      if (me) {
+        myLives = me.lives;
+        meAlive = me.alive;
+        if (me.emoji) myEmoji = me.emoji;
+        document.getElementById('info-name').innerText = me.name;
+        document.getElementById('info-lives').innerHTML = renderHearts(me.lives, me.alive);
+        setAvatarEmoji(document.getElementById('info-avatar'), myEmoji);
+      }
+    }
+
+    // ============================================================
+    // ГЛАВНЫЙ СЛУШАТЕЛЬ
+    // ============================================================
+    let currentData = null;
+
+    onValue(gameRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+      currentData = data;
+
+      gameStatus = data.status || 'lobby';
+      if (data.mode) updateModeInfo(data.mode);
+      if (data.turnOrder) turnOrder = data.turnOrder;
+
+      const inPlayers = data.players?.[team]?.[playerId];
+      const inRoom = data.room?.[team]?.[playerId];
+
+      // Если мы уже вошли, но пропали из базы — вернуть экран входа
+      if (hasJoined && !inPlayers && !inRoom) {
+        showJoinScreen();
+        hasJoined = false;
+        try { localStorage.removeItem(joinedKey); } catch {}
+        stopHeartbeat();
+        return;
+      }
+
+      if (!hasJoined) return;
+
+      // В ИГРЕ
+      if (inPlayers) {
+        meAlive = inPlayers.alive;
+        myLives = inPlayers.lives;
+        myName = inPlayers.name || myName;
+        if (inPlayers.emoji) myEmoji = inPlayers.emoji;
+
+        if ((inPlayers.posX == null || inPlayers.posY == null) && !isEnsuringPosition) {
+          ensureMyPosition();
+        }
+
+        if (gameStatus === 'finished') {
+          isMyTurn = false;
+          const resultOverlay = document.getElementById('result-overlay');
+          if (resultOverlay.classList.contains('hidden')) {
+            showGameScreen(data);
+            handleFinished(data);
+          }
+          return;
+        }
+
+        if (meAlive) {
+          showGameScreen(data);
+          hideOverlay('dead-overlay');
+          handlePlaying(data);
+        } else {
+          showGameScreen(data);
+          if (gameStatus === 'playing' && data.preloadDone) {
+            const deadOverlay = document.getElementById('dead-overlay');
+            if (deadOverlay.classList.contains('hidden')) showOverlay('dead-overlay');
+          }
+          isMyTurn = false;
+          stopTurnTimer();
+        }
+        return;
+      }
+
+      // В КОМНАТЕ
+      if (inRoom) {
+        isMyTurn = false;
+        isShooting = false;
+        stopTurnTimer();
+        remove(aimRef).catch(() => {});
+        lastAimSent = null;
+        lastSuperPanelHash = '';
+
+        hideOverlay('dead-overlay');
+        hideOverlay('wait-overlay');
+        hideOverlay('preload-overlay');
+        hideOverlay('result-overlay');
+
+        showRoomScreen(data);
+        return;
+      }
+    });
+
+    function handlePlaying(data) {
+      if (data.timer !== null && data.timer !== undefined) {
+        showOverlay('preload-overlay');
+        hideOverlay('wait-overlay');
+        document.getElementById('preload-count').innerText = data.timer;
+        if (data.timer !== lastPreloadValue) {
+          vibrate(20);
+          playTick();
+          lastPreloadValue = data.timer;
+        }
+        return;
+      } else {
+        hideOverlay('preload-overlay');
+      }
+
+      if (!data.preloadDone) return;
+
+      // Если мы первые в turnOrder — построим его
+      buildTurnOrderIfNeeded(data);
+
+      const wasMyTurn = isMyTurn;
+      isMyTurn = (data.activePlayerId === playerId);
+
+      const btn = document.getElementById('shoot-btn');
+
+      if (isMyTurn) {
+        if (!wasMyTurn) {
+          vibrate([40, 20, 40]);
+          playTurnStart();
+          btn.classList.add('animate-shake');
+          setTimeout(() => btn.classList.remove('animate-shake'), 500);
+          startTurnTimer();
+          currentAngle = isRed ? 0 : 180;
+          currentPower = 30;
+          updateAngleVisual();
+          updatePowerDisplay();
+          syncAimToFirebase();
+        }
+        btn.disabled = false;
+        hideOverlay('wait-overlay');
+      } else {
+        if (wasMyTurn) {
+          stopTurnTimer();
+          remove(aimRef).catch(() => {});
+          lastAimSent = null;
+        }
+        btn.disabled = true;
+        if (!isShooting && meAlive) showOverlay('wait-overlay');
+      }
+
+      const me = data.players?.[team]?.[playerId];
+      if (me) {
+        myLives = me.lives;
+        document.getElementById('info-name').innerText = me.name;
+        document.getElementById('info-lives').innerHTML = renderHearts(me.lives, me.alive);
+        updateSuperPanel();
+      }
+    }
+
+    function updateModeInfo(mode) {
+      if (typeof mode === 'string' && mode.includes('v')) {
+        const parts = mode.split('v');
+        myTeamMax = isRed ? parseInt(parts[0]) : parseInt(parts[1]);
+        enemyTeamMax = isRed ? parseInt(parts[1]) : parseInt(parts[0]);
+      } else {
+        myTeamMax = 1;
+        enemyTeamMax = 1;
+      }
+      isUnfairMode = myTeamMax !== enemyTeamMax;
+      if (isUnfairMode) {
+        // Cap на 2 — иначе 3v1 убивает супером с одного удара (у большей команды 3 жизни, супер 3)
+        costMultiplier = Math.min(2, Math.ceil(myTeamMax / enemyTeamMax));
+      } else {
+        costMultiplier = 1;
+      }
+      updateSuperPanel();
+    }
+
+    function handleFinished(data) {
+      hideOverlay('wait-overlay');
+      hideOverlay('preload-overlay');
+      hideOverlay('dead-overlay');
+      stopTurnTimer();
+      remove(aimRef).catch(() => {});
+
+      const resultOverlay = document.getElementById('result-overlay');
+      if (!resultOverlay.classList.contains('hidden')) return;
+
+      const titleEl = document.getElementById('result-title');
+      const subtitleEl = document.getElementById('result-subtitle');
+      const emojiEl = document.getElementById('result-emoji');
+
+      const winner = data.winner;
+      const isWinner = winner === team;
+
+      if (isWinner) {
+        titleEl.innerText = 'ПОБЕДА!';
+        titleEl.className = 'result-title win';
+        emojiEl.innerText = '🏆';
+        subtitleEl.innerText = 'Твоя команда победила!';
+        vibrate([100, 50, 100, 50, 200]);
+        playVictory();
+        launchConfetti();
+      } else if (winner === 'none' || !winner) {
+        titleEl.innerText = 'ИГРА ОКОНЧЕНА';
+        titleEl.className = 'result-title lose';
+        emojiEl.innerText = '❄️';
+        subtitleEl.innerText = 'Бой завершён ведущим';
+        vibrate(100);
+      } else {
+        titleEl.innerText = 'ПОРАЖЕНИЕ';
+        titleEl.className = 'result-title lose';
+        emojiEl.innerText = '💀';
+        subtitleEl.innerText = 'В следующий раз повезёт больше!';
+        vibrate([200, 100, 200]);
+        playDefeat();
+        document.getElementById('main-body').classList.add('animate-shake');
+        setTimeout(() => document.getElementById('main-body').classList.remove('animate-shake'), 500);
+      }
+
+      showOverlay('result-overlay');
+    }
+
+    document.getElementById('result-close-btn').onclick = () => {
+      playClick();
+      hideOverlay('result-overlay');
+      document.getElementById('confetti-container').innerHTML = '';
+    };
+
+    document.getElementById('play-again-btn').onclick = () => {
+      playClick();
+      // Очищаем joinedKey — при возврате через end.html и новом сканировании
+      // игрок начнёт с чистого листа (но playerId останется — он в players/room удалён)
+      try { localStorage.removeItem(joinedKey); } catch {}
+      window.location.href = 'end.html';
+    };
+
+    document.getElementById('watch-btn').onclick = () => {
+      playClick();
+      window.open('tv.html', '_blank');
+    };
+    document.getElementById('leave-dead-btn').onclick = () => {
+      playClick();
+      hideOverlay('dead-overlay');
+    };
+
+    document.getElementById('room-leave-btn').onclick = async () => {
+      const ok = await showModal({
+        icon: '🚪', title: 'Выйти из комнаты?',
+        text: 'Ты покинешь игру. Вернуться можно, открыв ссылку заново.',
+        confirmText: 'ВЫЙТИ', danger: true
+      });
+      if (!ok) return;
+      try {
+        stopHeartbeat();
+        await remove(roomRef);
+        await remove(playerRef).catch(() => {});
+        try { localStorage.removeItem(joinedKey); } catch {}
+        hasJoined = false;
+        showJoinScreen();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    };
+
+    function renderHearts(lives, alive) {
+      if (!alive || lives <= 0) return '💀';
+      if (lives <= 5) return '❤️'.repeat(lives);
+      return `❤️×${lives}`;
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#fbbf24', '#f59e0b', '#22d3ee', '#3d8bff', '#ff3b5c', '#a855f7', '#22c55e'];
+      container.innerHTML = '';
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.width = (Math.random() * 8 + 6) + 'px';
+        c.style.height = (Math.random() * 8 + 6) + 'px';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        c.style.animationDelay = (Math.random() * 0.5) + 's';
+        container.appendChild(c);
+      }
+      setTimeout(() => { container.innerHTML = ''; }, 5000);
+    }
+
+    // ============================================================
+    // ВОССТАНОВЛЕНИЕ СЕССИИ ПОСЛЕ РЕФРЕША
+    // ============================================================
+    async function tryRestoreSession() {
+      if (!hasJoined) return;
+      try {
+        const [playerSnap, roomSnap] = await Promise.all([get(playerRef), get(roomRef)]);
+        const inPlayers = playerSnap.exists();
+        const inRoom = roomSnap.exists();
+
+        if (!inPlayers && !inRoom) {
+          // Нас нет в базе — сбрасываем
+          hasJoined = false;
+          try { localStorage.removeItem(joinedKey); } catch {}
+          showJoinScreen();
+          return;
+        }
+
+        // Восстанавливаем имя/эмодзи из базы (чтобы не потерять при рефреше)
+        const src = inPlayers ? playerSnap.val() : roomSnap.val();
+        if (src?.name) myName = src.name;
+        if (src?.emoji) myEmoji = src.emoji;
+        if (src?.name) document.getElementById('input-name').value = src.name;
+
+        startHeartbeat();
+        // Дальше onValue сам разрулит, куда показать
+      } catch (e) {
+        // Тихо — onValue всё равно сработает
+      }
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    drawAngleTicks();
+    updateAngleVisual();
+    updatePowerDisplay();
+    document.getElementById('join-screen').classList.remove('hidden');
+
+    // Если рефреш и hasJoined — попробуем восстановить сессию, показывая заглушку
+    if (hasJoined) {
+      showRoomScreenPlaceholder();
+      tryRestoreSession();
+    }
+  </script>
+</body>
+</html>
