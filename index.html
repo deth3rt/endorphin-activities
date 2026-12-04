@@ -13,10 +13,6 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Firebase compat (для старых браузеров Tizen) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-
     <style>
         :root {
             --bg-deep: #03080f;
@@ -32,8 +28,19 @@
             --glass-border: rgba(127, 227, 255, 0.28);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        html, body { width: 100%; min-height: 100%; overflow-x: hidden; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             background: radial-gradient(circle at 50% 0%, var(--bg-mid) 0%, var(--bg-deep) 70%);
             font-family: 'Montserrat', sans-serif;
@@ -42,12 +49,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
             min-height: 100dvh;
             padding: 1rem;
             position: relative;
             overflow: hidden;
         }
+
         body::before {
             content: '';
             position: fixed;
@@ -58,44 +65,306 @@
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
             mix-blend-mode: overlay;
         }
-        #snow-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-        .menu-container { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1rem; width: 100%; max-width: 1100px; }
-        .logo-wrap { width: clamp(280px, 62vw, 560px); margin-bottom: 0.4rem; filter: drop-shadow(0 0 30px rgba(34, 211, 238, 0.35)) drop-shadow(0 0 70px rgba(34, 211, 238, 0.15)); animation: logoFloat 5s ease-in-out infinite; }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .menu-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1rem;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .logo-wrap {
+            width: clamp(280px, 62vw, 560px);
+            margin-bottom: 0.4rem;
+            filter: drop-shadow(0 0 30px rgba(34, 211, 238, 0.35))
+                    drop-shadow(0 0 70px rgba(34, 211, 238, 0.15));
+            animation: logoFloat 5s ease-in-out infinite;
+        }
         .logo-wrap svg { width: 100%; height: auto; display: block; }
-        @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-        .subtitle { font-size: clamp(0.8rem, 2.2vw, 1.15rem); font-weight: 700; letter-spacing: 0.42em; text-transform: uppercase; color: var(--text-dim); margin-bottom: clamp(1.8rem, 5vh, 3rem); padding-left: 0.42em; }
-        .cards-grid { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; width: 100%; }
-        .card-btn { position: relative; width: 260px; padding: 1.8rem 1.3rem 1.7rem; background: var(--glass-bg); border: 1.5px solid var(--glass-border); border-radius: 1.5rem; text-align: center; cursor: pointer; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s, box-shadow 0.3s; overflow: hidden; text-decoration: none; color: #fff; display: block; outline: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
-        .card-btn::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, transparent, rgba(34, 211, 238, 0.14), transparent 30%); animation: rotate 8s linear infinite; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .subtitle {
+            font-size: clamp(0.8rem, 2.2vw, 1.15rem);
+            font-weight: 700;
+            letter-spacing: 0.42em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: clamp(1.8rem, 5vh, 3rem);
+            padding-left: 0.42em;
+        }
+
+        .cards-grid {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 2rem;
+            width: 100%;
+        }
+
+        .card-btn {
+            position: relative;
+            width: 260px;
+            padding: 1.8rem 1.3rem 1.7rem;
+            background: var(--glass-bg);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                        border-color 0.3s,
+                        box-shadow 0.3s;
+            overflow: hidden;
+            text-decoration: none;
+            color: #fff;
+            display: block;
+            outline: none;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .card-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(34, 211, 238, 0.14), transparent 30%);
+            animation: rotate 8s linear infinite;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
         @keyframes rotate { to { transform: rotate(360deg); } }
-        .card-btn:hover, .card-btn:focus-visible { transform: translateY(-8px) scale(1.03); border-color: rgba(34, 211, 238, 0.85); box-shadow: 0 20px 40px rgba(34, 211, 238, 0.18), 0 0 60px rgba(34, 211, 238, 0.22), inset 0 1px 0 rgba(255,255,255,0.1); }
-        .card-btn:hover::before, .card-btn:focus-visible::before { opacity: 1; }
+
+        .card-btn:hover,
+        .card-btn:focus-visible {
+            transform: translateY(-8px) scale(1.03);
+            border-color: rgba(34, 211, 238, 0.85);
+            box-shadow:
+                0 20px 40px rgba(34, 211, 238, 0.18),
+                0 0 60px rgba(34, 211, 238, 0.22),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .card-btn:hover::before,
+        .card-btn:focus-visible::before { opacity: 1; }
+
         .card-btn:active { transform: translateY(-2px) scale(0.98); }
-        .card-btn:focus-visible { outline: 2px solid var(--ice-bright); outline-offset: 4px; }
-        .card-btn.admin::before { background: conic-gradient(from 0deg, transparent, rgba(251, 191, 36, 0.18), transparent 30%); }
-        .card-btn.admin:hover, .card-btn.admin:focus-visible { border-color: rgba(251, 191, 36, 0.85); box-shadow: 0 20px 40px rgba(251, 191, 36, 0.15), 0 0 60px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255,255,255,0.1); }
-        .card-btn.admin .card-icon-wrap { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.25); }
-        .card-btn.admin:hover .card-icon-wrap, .card-btn.admin:focus-visible .card-icon-wrap { background: rgba(251, 191, 36, 0.18); }
-        .card-icon-wrap { width: 60px; height: 60px; margin: 0 auto 0.9rem; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(127, 227, 255, 0.2); transition: transform 0.4s, background 0.3s; }
+
+        .card-btn:focus-visible {
+            outline: 2px solid var(--ice-bright);
+            outline-offset: 4px;
+        }
+
+        .card-btn.admin::before {
+            background: conic-gradient(from 0deg, transparent, rgba(251, 191, 36, 0.18), transparent 30%);
+        }
+        .card-btn.admin:hover,
+        .card-btn.admin:focus-visible {
+            border-color: rgba(251, 191, 36, 0.85);
+            box-shadow:
+                0 20px 40px rgba(251, 191, 36, 0.15),
+                0 0 60px rgba(251, 191, 36, 0.2),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        .card-btn.admin .card-icon-wrap {
+            background: rgba(251, 191, 36, 0.08);
+            border-color: rgba(251, 191, 36, 0.25);
+        }
+        .card-btn.admin:hover .card-icon-wrap,
+        .card-btn.admin:focus-visible .card-icon-wrap {
+            background: rgba(251, 191, 36, 0.18);
+        }
+
+        .card-icon-wrap {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: rgba(34, 211, 238, 0.08);
+            border: 1px solid rgba(127, 227, 255, 0.2);
+            transition: transform 0.4s, background 0.3s;
+        }
+
         .card-icon-wrap svg { width: 32px; height: 32px; }
-        .card-btn:hover .card-icon-wrap, .card-btn:focus-visible .card-icon-wrap { transform: scale(1.1) rotate(-4deg); background: rgba(34, 211, 238, 0.16); }
-        .card-title { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.08em; margin-bottom: 0.35rem; position: relative; z-index: 2; }
-        .card-desc { font-size: 0.75rem; color: var(--text-dimmer); position: relative; z-index: 2; letter-spacing: 0.04em; }
-        .footer-links { display: flex; gap: 0.6rem 1.2rem; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 0.5rem; }
-        .footer-link { font-size: 0.68rem; color: var(--text-dimmer); letter-spacing: 0.16em; text-transform: uppercase; transition: color 0.25s, background 0.25s; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 999px; font-weight: 700; }
-        .footer-link:hover, .footer-link:focus-visible { color: var(--ice-bright); background: rgba(34, 211, 238, 0.1); outline: none; }
-        .footer-link.red:hover, .footer-link.red:focus-visible { color: var(--red-team); background: rgba(255, 59, 92, 0.1); }
-        .footer-link.blue:hover, .footer-link.blue:focus-visible { color: var(--blue-team); background: rgba(61, 139, 255, 0.1); }
-        .status-indicator { position: fixed; bottom: 12px; right: 12px; display: flex; align-items: center; gap: 8px; font-size: 0.62rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text-dimmer); letter-spacing: 0.1em; z-index: 20; padding: 6px 12px; background: rgba(0,0,0,0.55); border-radius: 999px; border: 1px solid rgba(127, 227, 255, 0.15); max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; }
-        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ice-bright); box-shadow: 0 0 8px var(--ice-bright); animation: pulseDot 2s ease-in-out infinite; flex-shrink: 0; }
-        .status-dot.error { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: none; }
-        @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-        .status-meta { color: var(--text-dimmer); font-weight: 900; margin-left: 4px; }
-        .file-protocol-warn { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(239, 68, 68, 0.95); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 8px 16px; border-radius: 10px; z-index: 50; max-width: calc(100vw - 24px); text-align: center; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5); letter-spacing: 0.03em; line-height: 1.4; }
+
+        .card-btn:hover .card-icon-wrap,
+        .card-btn:focus-visible .card-icon-wrap {
+            transform: scale(1.1) rotate(-4deg);
+            background: rgba(34, 211, 238, 0.16);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.35rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-desc {
+            font-size: 0.75rem;
+            color: var(--text-dimmer);
+            position: relative;
+            z-index: 2;
+            letter-spacing: 0.04em;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 0.6rem 1.2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .footer-link {
+            font-size: 0.68rem;
+            color: var(--text-dimmer);
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            transition: color 0.25s, background 0.25s;
+            text-decoration: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .footer-link:hover,
+        .footer-link:focus-visible {
+            color: var(--ice-bright);
+            background: rgba(34, 211, 238, 0.1);
+            outline: none;
+        }
+
+        .footer-link.red:hover,
+        .footer-link.red:focus-visible { color: var(--red-team); background: rgba(255, 59, 92, 0.1); }
+        .footer-link.blue:hover,
+        .footer-link.blue:focus-visible { color: var(--blue-team); background: rgba(61, 139, 255, 0.1); }
+
+        .status-indicator {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.62rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--text-dimmer);
+            letter-spacing: 0.1em;
+            z-index: 20;
+            padding: 6px 12px;
+            background: rgba(0,0,0,0.55);
+            border-radius: 999px;
+            border: 1px solid rgba(127, 227, 255, 0.15);
+            max-width: calc(100vw - 24px);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ice-bright);
+            box-shadow: 0 0 8px var(--ice-bright);
+            animation: pulseDot 2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+            animation: none;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .status-meta {
+            color: var(--text-dimmer);
+            font-weight: 900;
+            margin-left: 4px;
+        }
+
+        .file-protocol-warn {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(239, 68, 68, 0.95);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 10px;
+            z-index: 50;
+            max-width: calc(100vw - 24px);
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5);
+            letter-spacing: 0.03em;
+            line-height: 1.4;
+        }
         .file-protocol-warn.hidden { display: none; }
-        @media (max-width: 720px) { .cards-grid { gap: 0.85rem; flex-direction: column; align-items: center; } .card-btn { width: 100%; max-width: 340px; padding: 1.3rem 1.2rem; } .card-icon-wrap { width: 48px; height: 48px; margin-bottom: 0.7rem; } .card-icon-wrap svg { width: 26px; height: 26px; } .card-title { font-size: 0.98rem; } .card-desc { font-size: 0.7rem; } .status-indicator { font-size: 0.56rem; padding: 5px 10px; } }
-        @media (max-height: 720px) { .logo-wrap { width: clamp(240px, 50vw, 420px); } .subtitle { margin-bottom: 1.2rem; } .cards-grid { margin-bottom: 1rem; } }
-        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } .logo-wrap { animation: none; } }
+
+        @media (max-width: 720px) {
+            .cards-grid {
+                gap: 0.85rem;
+                flex-direction: column;
+                align-items: center;
+            }
+            .card-btn {
+                width: 100%;
+                max-width: 340px;
+                padding: 1.3rem 1.2rem;
+            }
+            .card-icon-wrap { width: 48px; height: 48px; margin-bottom: 0.7rem; }
+            .card-icon-wrap svg { width: 26px; height: 26px; }
+            .card-title { font-size: 0.98rem; }
+            .card-desc { font-size: 0.7rem; }
+            .status-indicator { font-size: 0.56rem; padding: 5px 10px; }
+        }
+
+        @media (max-height: 720px) {
+            .logo-wrap { width: clamp(240px, 50vw, 420px); }
+            .subtitle { margin-bottom: 1.2rem; }
+            .cards-grid { margin-bottom: 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .logo-wrap { animation: none; }
+        }
     </style>
 </head>
 <body>
@@ -125,7 +394,16 @@
                         </feMerge>
                     </filter>
                 </defs>
-                <text x="300" y="88" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="96" letter-spacing="-3" fill="url(#logoGrad)" stroke="rgba(127,227,255,0.35)" stroke-width="0.7" filter="url(#logoGlow)">ENDORPHIN</text>
+                <text x="300" y="88"
+                      text-anchor="middle"
+                      font-family="Montserrat, sans-serif"
+                      font-weight="900"
+                      font-size="96"
+                      letter-spacing="-3"
+                      fill="url(#logoGrad)"
+                      stroke="rgba(127,227,255,0.35)"
+                      stroke-width="0.7"
+                      filter="url(#logoGlow)">ENDORPHIN</text>
             </svg>
         </div>
 
@@ -182,11 +460,11 @@
         <span class="status-meta" id="status-meta"></span>
     </div>
 
-    <script>
-        // ============================================================
-        // Firebase compat (ES5-совместимо)
-        // ============================================================
-        var firebaseConfig = {
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
             apiKey: "AIzaSyCXIR5Tv8lB6ivcGRC3yt1SC66MM6T5b_M",
             authDomain: "endorphin-battle.firebaseapp.com",
             databaseURL: "https://endorphin-battle-default-rtdb.europe-west1.firebasedatabase.app",
@@ -196,17 +474,12 @@
             appId: "1:185259733030:web:d72a89a436880973e636e7"
         };
 
-        var app, db, gameRef;
-        try {
-            app = firebase.initializeApp(firebaseConfig);
-            db = firebase.database();
-            gameRef = db.ref('games/battle_1');
-        } catch (e) {
-            console.error('Firebase init error:', e);
-        }
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const gameRef = ref(db, 'games/battle_1');
 
         // ============================================================
-        // FILE:// ПРЕДУПРЕЖДЕНИЕ
+        // FILE:// ПРЕДУПРЕЖДЕНИЕ (QR не будет работать)
         // ============================================================
         if (location.protocol === 'file:') {
             document.getElementById('file-protocol-warn').classList.remove('hidden');
@@ -215,28 +488,36 @@
         // ============================================================
         // СНЕГОПАД
         // ============================================================
-        var canvas = document.getElementById('snow-canvas');
-        var ctx = canvas.getContext('2d', { alpha: true });
-        var width = 0, height = 0, dpr = 1;
-        var snowflakes = [];
-        var crystals = [];
-        var animationId = null;
-        var lastFrameTime = 0;
-        var FRAME_INTERVAL = 1000 / 60;
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        let width = 0, height = 0, dpr = 1;
+        let snowflakes = [];
+        let crystals = [];
+        let animationId = null;
+        let lastFrameTime = 0;
+        const FRAME_INTERVAL = 1000 / 60;
 
-        var reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-        var prefersReducedMotion = reducedMotionQuery ? reducedMotionQuery.matches : false;
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let prefersReducedMotion = reducedMotionQuery.matches;
 
         function initParticles() {
             snowflakes = [];
             crystals = [];
+
             if (prefersReducedMotion) return;
 
-            var area = width * height;
-            var flakeCount = Math.min(width < 600 ? 50 : 90, Math.floor(area / 18000));
-            var crystalCount = Math.min(width < 600 ? 10 : 18, Math.floor(area / 70000));
+            // Меньше снежинок на мобильных — экономим CPU
+            const area = width * height;
+            const flakeCount = Math.min(
+                width < 600 ? 50 : 90,
+                Math.floor(area / 18000)
+            );
+            const crystalCount = Math.min(
+                width < 600 ? 10 : 18,
+                Math.floor(area / 70000)
+            );
 
-            for (var i = 0; i < flakeCount; i++) {
+            for (let i = 0; i < flakeCount; i++) {
                 snowflakes.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
@@ -248,7 +529,8 @@
                     wobbleSpeed: Math.random() * 0.02 + 0.008
                 });
             }
-            for (var j = 0; j < crystalCount; j++) {
+
+            for (let i = 0; i < crystalCount; i++) {
                 crystals.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
@@ -273,8 +555,8 @@
             initParticles();
         }
 
-        var resizeTimeout;
-        window.addEventListener('resize', function () {
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(resize, 250);
         });
@@ -282,37 +564,48 @@
         function drawFrame(timestamp) {
             if (!animationId) return;
             animationId = requestAnimationFrame(drawFrame);
+
             if (timestamp - lastFrameTime < FRAME_INTERVAL) return;
             lastFrameTime = timestamp;
 
             ctx.clearRect(0, 0, width, height);
 
+            // Снежинки
             ctx.shadowColor = 'rgba(34, 211, 238, 0.9)';
             ctx.shadowBlur = 5;
-            for (var i = 0; i < snowflakes.length; i++) {
-                var flake = snowflakes[i];
+            for (const flake of snowflakes) {
                 flake.y += flake.speedY;
                 flake.x += flake.speedX + Math.sin(flake.wobble) * 0.3;
                 flake.wobble += flake.wobbleSpeed;
-                if (flake.y > height + 5) { flake.y = -5; flake.x = Math.random() * width; }
+
+                if (flake.y > height + 5) {
+                    flake.y = -5;
+                    flake.x = Math.random() * width;
+                }
                 if (flake.x > width + 5) flake.x = -5;
                 if (flake.x < -5) flake.x = width + 5;
+
                 ctx.beginPath();
                 ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(255, 255, 255, ' + flake.opacity + ')';
+                ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
                 ctx.fill();
             }
             ctx.shadowBlur = 0;
 
-            for (var k = 0; k < crystals.length; k++) {
-                var crystal = crystals[k];
+            // Кристаллы
+            for (const crystal of crystals) {
                 crystal.y += crystal.speedY;
                 crystal.rotation += crystal.rotationSpeed;
-                if (crystal.y > height + 20) { crystal.y = -20; crystal.x = Math.random() * width; }
+
+                if (crystal.y > height + 20) {
+                    crystal.y = -20;
+                    crystal.x = Math.random() * width;
+                }
+
                 ctx.save();
                 ctx.translate(crystal.x, crystal.y);
                 ctx.rotate(crystal.rotation);
-                ctx.fillStyle = 'rgba(127, 227, 255, ' + crystal.opacity + ')';
+                ctx.fillStyle = `rgba(127, 227, 255, ${crystal.opacity})`;
                 ctx.shadowColor = 'rgba(34, 211, 238, 0.7)';
                 ctx.shadowBlur = 8;
                 ctx.beginPath();
@@ -333,83 +626,108 @@
             lastFrameTime = 0;
             animationId = requestAnimationFrame(drawFrame);
         }
+
         function stopSnow() {
-            if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
         }
 
-        if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
-            reducedMotionQuery.addEventListener('change', function (e) {
+        // Live-обновление prefers-reduced-motion
+        if (reducedMotionQuery.addEventListener) {
+            reducedMotionQuery.addEventListener('change', (e) => {
                 prefersReducedMotion = e.matches;
                 if (prefersReducedMotion) {
-                    stopSnow(); snowflakes = []; crystals = [];
+                    stopSnow();
+                    snowflakes = [];
+                    crystals = [];
                     ctx.clearRect(0, 0, width, height);
                 } else {
-                    initParticles(); startSnow();
+                    initParticles();
+                    startSnow();
                 }
             });
         }
 
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) stopSnow(); else startSnow();
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopSnow();
+            } else {
+                startSnow();
+            }
         });
 
         resize();
         startSnow();
 
         // ============================================================
-        // СТАТУС
+        // СТАТУС ЧЕРЕЗ FIREBASE SDK
         // ============================================================
-        var dot = document.getElementById('status-dot');
-        var textEl = document.getElementById('status-text');
-        var metaEl = document.getElementById('status-meta');
-        var firstStatusAt = 0;
-        var pingMeasured = false;
-        var startTime = performance.now();
+        const dot = document.getElementById('status-dot');
+        const textEl = document.getElementById('status-text');
+        const metaEl = document.getElementById('status-meta');
+
+        let firstStatusAt = 0;
+        let pingMeasured = false;
+        const startTime = performance.now();
 
         function renderStatus(data) {
-            var status = (data && data.status) || 'lobby';
-            var screen = (data && data.screen) || 'attract';
-            var redP = Object.keys((data && data.players && data.players.red) || {}).length;
-            var blueP = Object.keys((data && data.players && data.players.blue) || {}).length;
-            var redR = Object.keys((data && data.room && data.room.red) || {}).length;
-            var blueR = Object.keys((data && data.room && data.room.blue) || {}).length;
-            var totalP = redP + blueP;
-            var totalR = redR + blueR;
+            const status = data?.status || 'lobby';
+            const screen = data?.screen || 'attract';
+            const redP = Object.keys(data?.players?.red || {}).length;
+            const blueP = Object.keys(data?.players?.blue || {}).length;
+            const redR = Object.keys(data?.room?.red || {}).length;
+            const blueR = Object.keys(data?.room?.blue || {}).length;
+            const totalP = redP + blueP;
+            const totalR = redR + blueR;
+
             dot.classList.remove('error');
-            var ping = pingMeasured ? (' · ' + Math.round(firstStatusAt - startTime) + 'ms') : '';
-            textEl.innerText = 'ONLINE · ' + String(status).toUpperCase() + ' · ' + String(screen).toUpperCase() + ping;
-            metaEl.innerText = '👥 ' + totalP + ' · 🚪 ' + totalR;
+
+            const ping = pingMeasured
+                ? ` · ${Math.round(firstStatusAt - startTime)}ms`
+                : '';
+            textEl.innerText = `ONLINE · ${String(status).toUpperCase()} · ${String(screen).toUpperCase()}${ping}`;
+            metaEl.innerText = `👥 ${totalP} · 🚪 ${totalR}`;
         }
+
         function renderOffline() {
             dot.classList.add('error');
             textEl.innerText = 'OFFLINE';
             metaEl.innerText = '';
         }
 
-        if (gameRef) {
-            gameRef.on('value', function (snap) {
-                if (!pingMeasured) { firstStatusAt = performance.now(); pingMeasured = true; }
-                var data = snap.val();
-                if (!data) { renderStatus({}); return; }
+        // onValue — точный статус, с теми же правами, что и остальные файлы
+        try {
+            onValue(gameRef, (snap) => {
+                if (!pingMeasured) {
+                    firstStatusAt = performance.now();
+                    pingMeasured = true;
+                }
+                const data = snap.val();
+                if (!data) {
+                    renderStatus({});
+                    return;
+                }
                 renderStatus(data);
-            }, function (error) {
+            }, (error) => {
                 console.error('Firebase onValue error:', error);
                 renderOffline();
             });
-        } else {
+        } catch (e) {
+            console.error('Firebase init error:', e);
             renderOffline();
         }
 
         // ============================================================
         // PREFETCH
         // ============================================================
-        var prefetch = ['mod.html', 'tv.html', 'play.html', 'admin.html'];
-        for (var p = 0; p < prefetch.length; p++) {
-            var link = document.createElement('link');
+        ['mod.html', 'tv.html', 'play.html', 'admin.html'].forEach(href => {
+            const link = document.createElement('link');
             link.rel = 'prefetch';
-            link.href = prefetch[p];
+            link.href = href;
             document.head.appendChild(link);
-        }
+        });
     </script>
 
 </body>
