@@ -1351,10 +1351,23 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 function getBaseUrl() {
-    var url = new URL(window.location.href);
-    return url.origin + url.pathname.substring(0, url.pathname.lastIndexOf('/') + 1);
+    // TizenBrowser 2.x may not implement the URL constructor.
+    // Build the directory URL using legacy location properties only.
+    var path = window.location.pathname || '/';
+    var slash = path.lastIndexOf('/');
+    var directory = path.substring(0, slash + 1);
+    var protocol = window.location.protocol || 'https:';
+    var host = window.location.host || window.location.hostname;
+    return protocol + '//' + host + directory;
 }
-currentBaseUrl = getBaseUrl();
+try {
+    currentBaseUrl = getBaseUrl();
+} catch (baseUrlError) {
+    currentBaseUrl = (window.location.href || '').replace(/[^\/]*$/, '');
+    if (window.__endorphinTvShowDiagnostic) {
+        window.__endorphinTvShowDiagnostic('Не удалось определить адрес игры: ' + (baseUrlError.message || baseUrlError));
+    }
+}
 // ============================================================
 // Фон боя
 // ============================================================
