@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#03080f">
+  <title>ENDORPHIN | ПУЛЬТ ВЕДУЩЕГО</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=JetBrains+Mono:wght@700;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-deep: #03080f;
+      --bg-mid: #0a2540;
+      --ice: #7fe3ff;
+      --ice-bright: #22d3ee;
+      --amber: #fbbf24;
+      --red-team: #ff3b5c;
+      --blue-team: #3d8bff;
+      --glass-bg: rgba(10, 37, 64, 0.6);
+      --glass-border: rgba(127, 227, 255, 0.28);
+      --text-dim: rgba(168, 230, 255, 0.7);
+      --text-dimmer: rgba(168, 230, 255, 0.45);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, var(--bg-mid) 0%, var(--bg-deep) 70%);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 3rem;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .container-inner {
+      width: 100%;
+      max-width: 1024px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .page-title {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #fff 0%, #a8e6ff 55%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 30px rgba(34, 211, 238, 0.3);
+    }
+
+    .back-btn {
+      padding: 0.6rem 1rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 0.75rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: all 0.2s;
+      letter-spacing: 0.08em;
+    }
+    .back-btn:hover { background: rgba(34,211,238,0.12); color: var(--ice-bright); border-color: rgba(34,211,238,0.4); }
+
+    .mode-btn {
+      transition: all 0.25s ease;
+      border: 2px solid rgba(127, 227, 255, 0.2);
+      background: rgba(0,0,0,0.3);
+      color: var(--text-dim);
+      position: relative;
+      overflow: hidden;
+    }
+    .mode-btn:hover:not(:disabled) {
+      border-color: rgba(127, 227, 255, 0.5);
+      color: var(--ice);
+    }
+    .mode-btn.active {
+      border-color: var(--ice-bright);
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--ice-bright);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.35), inset 0 0 15px rgba(34, 211, 238, 0.08);
+    }
+    .mode-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .team-btn {
+      transition: all 0.25s ease;
+      border: 2px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.3);
+      color: var(--text-dim);
+    }
+    .team-btn:hover:not(:disabled) { color: #fff; }
+    .team-btn.active-red {
+      border-color: var(--red-team);
+      background: rgba(255, 59, 92, 0.15);
+      color: var(--red-team);
+      box-shadow: 0 0 25px rgba(255, 59, 92, 0.4);
+    }
+    .team-btn.active-blue {
+      border-color: var(--blue-team);
+      background: rgba(61, 139, 255, 0.15);
+      color: var(--blue-team);
+      box-shadow: 0 0 25px rgba(61, 139, 255, 0.4);
+    }
+    .team-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .hp-bar {
+      height: 10px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .hp-fill {
+      height: 100%;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 5px;
+    }
+
+    @keyframes pulseStatus { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .pulse-status { animation: pulseStatus 1.6s ease-in-out infinite; }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0,0); }
+      25% { transform: translate(-4px, 2px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    .avatar {
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.3);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      background: rgba(0,0,0,0.4);
+      line-height: 1;
+    }
+    .avatar-sm { width: 34px; height: 34px; font-size: 1.2rem; }
+
+    .num-selector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .num-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.4);
+      border: 2px solid rgba(127, 227, 255, 0.25);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.3rem;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .num-btn:hover:not(:disabled) { border-color: var(--ice-bright); background: rgba(34,211,238,0.15); }
+    .num-btn:active:not(:disabled) { transform: scale(0.9); }
+    .num-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+    .num-value {
+      width: 66px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      font-size: 1.9rem;
+      font-weight: 900;
+      border: 2px solid;
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .num-value.red {
+      color: var(--red-team);
+      border-color: rgba(255, 59, 92, 0.5);
+      background: rgba(255, 59, 92, 0.1);
+    }
+    .num-value.blue {
+      color: var(--blue-team);
+      border-color: rgba(61, 139, 255, 0.5);
+      background: rgba(61, 139, 255, 0.1);
+    }
+
+    .unfair-badge {
+      background: linear-gradient(90deg, var(--amber), #f59e0b);
+      color: #000;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      animation: pulseStatus 2s ease-in-out infinite;
+      text-transform: uppercase;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      margin-bottom: 6px;
+      transition: all 0.15s;
+    }
+    .player-row.clickable { cursor: pointer; }
+    .player-row.clickable:hover {
+      background: rgba(34, 211, 238, 0.1);
+      border-color: rgba(34, 211, 238, 0.5);
+      transform: translateX(2px);
+    }
+    .player-row.active {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+    .player-row .name {
+      flex: 1;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-row .offline-tag {
+      font-size: 0.55rem;
+      font-weight: 900;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+    .player-row .kick-btn {
+      background: none;
+      border: none;
+      color: var(--red-team);
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 6px 8px;
+      min-width: 32px;
+      min-height: 32px;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.15s, transform 0.15s;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .player-row .kick-btn:hover { opacity: 1; transform: scale(1.15); }
+
+    .start-btn {
+      background: linear-gradient(135deg, var(--blue-team), var(--ice-bright));
+      color: #000;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      box-shadow: 0 0 40px rgba(34, 211, 238, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: all 0.25s;
+      text-transform: uppercase;
+    }
+    .start-btn:hover:not(:disabled) {
+      box-shadow: 0 0 60px rgba(34, 211, 238, 0.8), inset 0 1px 0 rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+    .start-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .skip-btn {
+      background: rgba(251, 191, 36, 0.15);
+      border: 2px solid rgba(251, 191, 36, 0.5);
+      color: #fcd34d;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+    }
+    .skip-btn:hover:not(:disabled) {
+      background: rgba(251, 191, 36, 0.3);
+      color: #fff;
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+    }
+    .skip-btn:active:not(:disabled) { transform: scale(0.98); }
+    .skip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-backdrop.hidden { display: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalIn {
+      from { transform: translateY(20px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-card {
+      background: rgba(10, 37, 64, 0.98);
+      border: 1px solid rgba(127, 227, 255, 0.35);
+      border-radius: 1.5rem;
+      padding: 1.75rem;
+      max-width: 420px;
+      width: 100%;
+      animation: modalIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .modal-icon { font-size: 2.5rem; text-align: center; margin-bottom: 0.75rem; }
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+    .modal-text {
+      font-size: 0.85rem;
+      text-align: center;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 1.25rem;
+    }
+    .modal-actions { display: flex; gap: 0.6rem; }
+    .modal-btn {
+      flex: 1;
+      padding: 0.85rem 1rem;
+      border-radius: 0.85rem;
+      font-weight: 900;
+      font-size: 0.85rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+    .modal-btn.cancel {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.15);
+      color: var(--text-dim);
+    }
+    .modal-btn.cancel:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .modal-btn.confirm {
+      background: linear-gradient(135deg, var(--ice-bright), var(--blue-team));
+      color: #000;
+    }
+    .modal-btn.confirm:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(34,211,238,0.4); }
+    .modal-btn.danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+    .modal-btn.danger:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(239,68,68,0.5); }
+
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 90vw;
+    }
+    .toast {
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+      backdrop-filter: blur(12px);
+      animation: toastIn 0.3s ease-out;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    .toast.success { background: rgba(34, 197, 94, 0.25); border: 1px solid rgba(34, 197, 94, 0.5); }
+    .toast.error { background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(239, 68, 68, 0.5); }
+    .toast.info { background: rgba(34, 211, 238, 0.25); border: 1px solid rgba(34, 211, 238, 0.5); }
+    @keyframes toastIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    @media (max-width: 640px) {
+      body { padding: 1rem 0.75rem 2rem; }
+      .glass { border-radius: 1.25rem; }
+      .num-btn { width: 40px; height: 40px; font-size: 1.15rem; }
+      .num-value { width: 56px; height: 46px; font-size: 1.5rem; }
+      .player-row .kick-btn { padding: 6px; min-width: 32px; min-height: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+</head>
+<body>
+
+  <div class="container-inner">
+
+    <div class="w-full flex justify-between items-center mb-6">
+      <h1 class="page-title">ПУЛЬТ ВЕДУЩЕГО</h1>
+      <a href="index.html" class="back-btn">← В МЕНЮ</a>
+    </div>
+
+    <div class="glass w-full p-4 mb-4 flex justify-between items-center flex-wrap gap-3">
+      <div>
+        <div class="text-[0.65rem] font-bold text-cyan-300/60 tracking-widest mb-1">ЭКРАН ТВ</div>
+        <div id="screen-status" class="text-lg font-black text-white tracking-wide">ЗАСТАВКА</div>
+      </div>
+      <button onclick="showQR()" id="btn-show-qr" class="px-5 py-3 bg-cyan-600 hover:bg-cyan-500 rounded-xl font-black text-white transition active:scale-95 text-sm tracking-wider disabled:opacity-40 disabled:cursor-not-allowed">
+        📱 ПОКАЗАТЬ QR
+      </button>
+    </div>
+
+    <div id="lobby-controls" class="w-full flex flex-col items-center">
+
+      <div class="glass w-full p-5 mb-4">
+        <h2 class="text-sm font-black mb-3 text-cyan-300 tracking-widest">БЫСТРЫЙ ВЫБОР</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="setMode('1v1')" class="mode-btn py-3 rounded-xl font-black text-base" id="btn-1v1">1 на 1</button>
+          <button onclick="setMode('2v2')" class="mode-btn py-3 rounded-xl font-black text-base" id="btn-2v2">2 на 2</button>
+          <button onclick="setMode('3v3')" class="mode-btn py-3 rounded-xl font-black text-base" id="btn-3v3">3 на 3</button>
+          <button onclick="setMode('4v4')" class="mode-btn py-3 rounded-xl font-black text-base" id="btn-4v4">4 на 4</button>
+        </div>
+      </div>
+
+      <details class="glass w-full mb-4 overflow-hidden" id="unfair-details">
+        <summary class="p-5 cursor-pointer flex items-center justify-between list-none hover:bg-white/[0.02] transition">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-black text-cyan-300 tracking-widest">⚔️ НЕЧЕСТНЫЙ БОЙ</h2>
+            <span class="unfair-badge" id="unfair-badge" style="display: none;">БОНУС МЕНЬШЕЙ КОМАНДЕ</span>
+          </div>
+          <span class="text-cyan-300/60 text-xl transition-transform" id="unfair-arrow">▾</span>
+        </summary>
+        <div class="px-5 pb-5">
+          <div class="grid grid-cols-2 gap-4 w-full max-w-lg mx-auto mb-4">
+            <div class="text-center">
+              <div class="text-red-400 font-bold mb-2 text-xs tracking-wider">🔴 КРАСНЫЕ</div>
+              <div class="num-selector">
+                <button class="num-btn" onclick="changeUnfair('red', -1)" id="unfair-red-minus">−</button>
+                <div class="num-value red" id="unfair-red">1</div>
+                <button class="num-btn" onclick="changeUnfair('red', +1)" id="unfair-red-plus">+</button>
+              </div>
+            </div>
+            <div class="text-center">
+              <div class="text-blue-400 font-bold mb-2 text-xs tracking-wider">🔵 СИНИЕ</div>
+              <div class="num-selector">
+                <button class="num-btn" onclick="changeUnfair('blue', -1)" id="unfair-blue-minus">−</button>
+                <div class="num-value blue" id="unfair-blue">1</div>
+                <button class="num-btn" onclick="changeUnfair('blue', +1)" id="unfair-blue-plus">+</button>
+              </div>
+            </div>
+          </div>
+          <button onclick="applyUnfair(event)" id="unfair-apply-btn" class="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl font-black text-black hover:shadow-lg transition text-sm tracking-wider">
+            ПРИМЕНИТЬ НЕЧЕСТНЫЙ РЕЖИМ
+          </button>
+          <p class="text-[0.7rem] text-white/40 mt-2 text-center">Меньшая команда получит <b class="text-amber-300">больше жизней</b> и <b class="text-amber-300">суперспособности</b></p>
+        </div>
+      </details>
+
+      <div class="glass w-full p-5 mb-4">
+        <h2 class="text-sm font-black mb-3 text-cyan-300 tracking-widest text-center">КАКАЯ КОМАНДА НАЧИНАЕТ?</h2>
+        <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+          <button onclick="setFirstTeam('red')" class="team-btn py-3 rounded-xl font-black text-base tracking-wider" id="btn-first-red">КРАСНЫЕ</button>
+          <button onclick="setFirstTeam('blue')" class="team-btn py-3 rounded-xl font-black text-base tracking-wider" id="btn-first-blue">СИНИЕ</button>
+        </div>
+      </div>
+
+      <div class="glass w-full p-5 mb-4">
+        <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+          <h2 class="text-sm font-black text-cyan-300 tracking-widest">🎮 В ИГРЕ</h2>
+          <div id="mode-display" class="text-xs font-black text-cyan-400 tracking-wider">РЕЖИМ: 1 vs 1</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-red-900/15 p-3 rounded-xl border border-red-500/30">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-red-400 text-sm tracking-wider">🔴 КРАСНЫЕ</h3>
+              <span class="text-red-300/70 text-xs font-bold font-mono" id="count-red">0/1</span>
+            </div>
+            <div id="active-red" class="min-h-[40px]"></div>
+          </div>
+          <div class="bg-blue-900/15 p-3 rounded-xl border border-blue-500/30">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-blue-400 text-sm tracking-wider">🔵 СИНИЕ</h3>
+              <span class="text-blue-300/70 text-xs font-bold font-mono" id="count-blue">0/1</span>
+            </div>
+            <div id="active-blue" class="min-h-[40px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass w-full p-5 mb-4">
+        <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
+          <h2 class="text-sm font-black text-cyan-300 tracking-widest">⏳ КОМНАТА ОЖИДАНИЯ</h2>
+          <div id="room-count" class="text-xs font-black text-amber-400 font-mono tracking-wider">0 игроков</div>
+        </div>
+        <p class="text-[0.7rem] text-white/40 mb-3">Кликни на игрока — добавить в игру. Кликни на активного — вернуть в комнату.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-red-900/10 p-3 rounded-xl border border-red-500/20">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-red-400/80 text-xs tracking-wider">🔴 КРАСНЫЕ</h3>
+              <span class="text-red-300/50 text-xs font-bold font-mono" id="room-count-red">0</span>
+            </div>
+            <div id="room-red" class="min-h-[40px]"></div>
+          </div>
+          <div class="bg-blue-900/10 p-3 rounded-xl border border-blue-500/20">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-blue-400/80 text-xs tracking-wider">🔵 СИНИЕ</h3>
+              <span class="text-blue-300/50 text-xs font-bold font-mono" id="room-count-blue">0</span>
+            </div>
+            <div id="room-blue" class="min-h-[40px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full sticky bottom-3 z-10">
+        <button id="btn-start" disabled class="start-btn w-full py-5 rounded-2xl text-xl">
+          ОЖИДАНИЕ ИГРОКОВ...
+        </button>
+      </div>
+    </div>
+
+    <div id="game-controls" class="hidden w-full flex-col items-center">
+      <div class="glass w-full p-6 mb-4 text-center border-green-500/40">
+        <h2 class="text-3xl font-black text-green-400 mb-3" id="game-status-title">ИГРА ИДЕТ</h2>
+        <div class="text-xl font-bold mb-6" id="mod-turn-info">ХОД: ...</div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+          <div class="bg-red-900/20 p-4 rounded-xl border border-red-500/30">
+            <div class="text-red-400 font-bold text-base mb-2 tracking-wider">🔴 КРАСНЫЕ</div>
+            <div class="text-2xl font-black text-red-300 mb-2 font-mono" id="mod-hp-red">❤️ 0</div>
+            <div class="hp-bar mb-3"><div class="hp-fill bg-red-500" id="hp-fill-red" style="width: 100%"></div></div>
+            <ul id="game-list-red" class="space-y-1 text-sm text-left"></ul>
+          </div>
+          <div class="bg-blue-900/20 p-4 rounded-xl border border-blue-500/30">
+            <div class="text-blue-400 font-bold text-base mb-2 tracking-wider">🔵 СИНИЕ</div>
+            <div class="text-2xl font-black text-blue-300 mb-2 font-mono" id="mod-hp-blue">❤️ 0</div>
+            <div class="hp-bar mb-3"><div class="hp-fill bg-blue-500" id="hp-fill-blue" style="width: 100%"></div></div>
+            <ul id="game-list-blue" class="space-y-1 text-sm text-left"></ul>
+          </div>
+        </div>
+
+        <div class="text-sm text-white/50 font-mono" id="mod-timer-info"></div>
+      </div>
+
+      <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button onclick="skipTurn()" id="btn-skip-turn" class="skip-btn w-full py-5 rounded-xl text-lg">
+          ⏭️ ПРОПУСТИТЬ ХОД
+        </button>
+        <button onclick="endGame()" class="w-full py-5 bg-red-600/20 border-2 border-red-500/50 text-red-300 rounded-xl font-black text-lg hover:bg-red-600/40 transition">
+          ⏹️ ЗАКОНЧИТЬ БОЙ
+        </button>
+        <button onclick="returnToLobby()" class="w-full py-5 bg-gray-700/30 border-2 border-gray-500/50 text-gray-300 rounded-xl font-black text-lg hover:bg-gray-600/40 transition">
+          🔄 В ЛОББИ
+        </button>
+      </div>
+    </div>
+
+    <div id="finished-controls" class="hidden w-full flex-col items-center">
+      <div class="glass w-full p-10 mb-6 text-center border-yellow-500/40">
+        <div class="text-6xl mb-3" id="finish-emoji">🏆</div>
+        <h2 class="text-4xl font-black mb-3" id="finish-title">ИГРА ОКОНЧЕНА</h2>
+        <p class="text-lg text-white/60" id="finish-subtitle"></p>
+      </div>
+      <button onclick="newGame()" class="start-btn w-full py-6 rounded-2xl text-2xl">
+        🔄 НОВАЯ ИГРА
+      </button>
+      <p class="text-[0.7rem] text-white/40 text-center mt-3 max-w-md">
+        Игроки, которые хотят играть снова, должны отсканировать QR-код заново.
+        Комната ожидания не очищается — кто был в ней, останется.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <div class="modal-backdrop hidden" id="modal">
+    <div class="modal-card">
+      <div class="modal-icon" id="modal-icon">⚠️</div>
+      <div class="modal-title" id="modal-title">Подтверждение</div>
+      <div class="modal-text" id="modal-text"></div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="modal-cancel">ОТМЕНА</button>
+        <button class="modal-btn confirm" id="modal-confirm">ОК</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tizen legacy compatibility: Firebase 8 namespaced SDK + modular-style wrappers.
+    function initializeApp(config) { return firebase.initializeApp(config); }
+    function getDatabase(app) { return firebase.database(app); }
+    function ref(db, path) { return path === undefined ? db.ref() : db.ref(path); }
+    function onValue(r, callback, errorCallback) { r.on('value', callback, errorCallback); return function(){ r.off('value', callback); }; }
+    function set(r, value) { return r.set(value); }
+    function update(r, value) { return r.update(value); }
+    function push(r, value) { return value === undefined ? r.push() : r.push(value); }
+    function remove(r) { return r.remove(); }
+    function get(r) { return r.once('value'); }
+    function runTransaction(r, updater) { return r.transaction(updater); }
+    function onDisconnect(r) { return r.onDisconnect(); }
+    if (!Object.assign) { Object.assign = function(target) { if (target == null) throw new TypeError('Object.assign target'); var out = Object(target); for (var i = 1; i < arguments.length; i++) { var src = arguments[i]; if (src != null) for (var k in Object(src)) if (Object.prototype.hasOwnProperty.call(src, k)) out[k] = src[k]; } return out; }; }
+    if (!Object.entries) { Object.entries = function(obj) { var a=[]; for (var k in Object(obj)) if (Object.prototype.hasOwnProperty.call(obj,k)) a.push([k,obj[k]]); return a; }; }
+    if (!Object.values) { Object.values = function(obj) { return Object.keys(obj).map(function(k){ return obj[k]; }); }; }
+    if (!Array.prototype.includes) { Array.prototype.includes = function(v) { return this.indexOf(v) !== -1; }; }
+    if (!String.prototype.includes) { String.prototype.includes = function(v, p) { return this.indexOf(v, p || 0) !== -1; }; }
+    function __snowOpt(value, keys) {
+      for (var i = 0; i < keys.length; i++) {
+        if (value === null || value === undefined) return undefined;
+        value = value[keys[i]];
+      }
+      return value;
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXIR5Tv8lB6ivcGRC3yt1SC66MM6T5b_M",
+      authDomain: "endorphin-battle.firebaseapp.com",
+      databaseURL: "https://endorphin-battle-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "endorphin-battle",
+      storageBucket: "endorphin-battle.firebasestorage.app",
+      messagingSenderId: "185259733030",
+      appId: "1:185259733030:web:d72a89a436880973e636e7"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const gameRef = ref(db, 'games/battle_1');
+
+    const TURN_TIME = 15;
+    const AUTO_SKIP_GRACE_MS = 3000; // +3 сек сверх хода, чтобы точно не помешать игроку
+
+    let currentData = null;
+    let firstTeam = 'red';
+    let isStarting = false;
+    let unfairRed = 1;
+    let unfairBlue = 1;
+    let countdownInterval = null;
+
+    // Хеш для предотвращения лишних ререндеров (aim-апдейты не должны перерисовывать всё)
+    let lastUIHash = '';
+
+    // Авто-пропуск: таймер, который переключает ход, если текущий игрок offline
+    let autoSkipTimer = null;
+    let autoSkipForPlayerId = null;
+
+    // ============================================================
+    // АУДИО
+    // ============================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function beep(freq = 800, duration = 0.08, type = 'sine', volume = 0.15) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+    function playStart() { beep(660, 0.1, 'sine', 0.2); setTimeout(() => beep(880, 0.15, 'sine', 0.2), 100); setTimeout(() => beep(1100, 0.2, 'sine', 0.2), 220); }
+    function playClick() { beep(600, 0.04, 'square', 0.08); }
+    function playSuccess() { beep(880, 0.08, 'sine', 0.15); setTimeout(() => beep(1320, 0.12, 'sine', 0.15), 80); }
+    function playError() { beep(220, 0.15, 'sawtooth', 0.12); }
+
+    // ============================================================
+    // УТИЛИТЫ
+    // ============================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function getPlayerEmoji(p) {
+      return (p && p.emoji) ? p.emoji : '😀';
+    }
+
+    function isPlayerConnected(p) {
+      if (!p) return false;
+      // Если connected явно false — offline. Если undefined — считаем online (старые данные)
+      return p.connected !== false;
+    }
+
+    function parseMode(mode) {
+      if (!mode || typeof mode !== 'string') return { redMax: 1, blueMax: 1, isUnfair: false };
+      if (mode.includes('v')) {
+        const parts = mode.split('v').slice(0, 2);
+        const redMax = Math.max(1, Math.min(4, parseInt(parts[0]) || 1));
+        const blueMax = Math.max(1, Math.min(4, parseInt(parts[1]) || 1));
+        return { redMax, blueMax, isUnfair: redMax !== blueMax };
+      }
+      const n = Math.max(1, Math.min(4, parseInt(mode.charAt(0)) || 1));
+      return { redMax: n, blueMax: n, isUnfair: false };
+    }
+
+    function calculateLives(mode) {
+      const { redMax, blueMax, isUnfair } = parseMode(mode);
+      if (!isUnfair) return { redLives: 3, blueLives: 3 };
+      const diff = Math.abs(redMax - blueMax);
+      const baseLives = 3;
+      if (redMax < blueMax) return { redLives: baseLives + diff, blueLives: baseLives };
+      return { redLives: baseLives, blueLives: baseLives + diff };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      toast.innerHTML = `<span>${icons[type] || ''}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'toastIn 0.3s ease-in reverse';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    let modalResolver = null;
+    function showModal({ icon = '⚠️', title = 'Подтверждение', text = '', confirmText = 'ОК', cancelText = 'ОТМЕНА', danger = false, onlyOk = false }) {
+      return new Promise(resolve => {
+        modalResolver = resolve;
+        document.getElementById('modal-icon').innerText = icon;
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-text').innerText = text;
+        const confirmBtn = document.getElementById('modal-confirm');
+        const cancelBtn = document.getElementById('modal-cancel');
+        confirmBtn.innerText = confirmText;
+        confirmBtn.className = `modal-btn ${danger ? 'danger' : 'confirm'}`;
+        cancelBtn.innerText = cancelText;
+        cancelBtn.style.display = onlyOk ? 'none' : 'block';
+        document.getElementById('modal').classList.remove('hidden');
+      });
+    }
+    function closeModal(result) {
+      document.getElementById('modal').classList.add('hidden');
+      if (modalResolver) { modalResolver(result); modalResolver = null; }
+    }
+    document.getElementById('modal-confirm').onclick = () => { playClick(); closeModal(true); };
+    document.getElementById('modal-cancel').onclick = () => { playClick(); closeModal(false); };
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') { playClick(); closeModal(false); }
+    });
+
+    // ============================================================
+    // TURN ORDER
+    // ============================================================
+    // Строит turnOrder из текущих players, отсортированных по joinedAt.
+    // Возвращает массив ID.
+    function buildTurnOrderFromPlayers(playersData) {
+      const all = [
+        ...Object.entries(playersData.red || {}).map(([id, p]) => ({ id, team: 'red', joinedAt: p.joinedAt || 0 })),
+        ...Object.entries(playersData.blue || {}).map(([id, p]) => ({ id, team: 'blue', joinedAt: p.joinedAt || 0 }))
+      ].sort((a, b) => a.joinedAt - b.joinedAt);
+      return all.map(p => p.id);
+    }
+
+    // Возвращает следующего живого игрока по turnOrder.
+    // Если turnOrder нет — fallback: следующий по команде, потом первая живая вражеская.
+    function findNextPlayer(data, currentPlayerId) {
+      const players = __snowOpt(data, ['players']) || {};
+      const isAlive = (p) => p && p.alive && p.lives > 0;
+
+      const order = Array.isArray(__snowOpt(data, ['turnOrder'])) ? data.turnOrder : null;
+      if (order && order.length > 0) {
+        const idx = order.indexOf(currentPlayerId);
+        if (idx !== -1) {
+          for (let step = 1; step <= order.length; step++) {
+            const nextId = order[(idx + step) % order.length];
+            const nextTeam = __snowOpt(players.red, [nextId]) ? 'red' : (__snowOpt(players.blue, [nextId]) ? 'blue' : null);
+            if (!nextTeam) continue;
+            const nextPlayer = __snowOpt(players[nextTeam], [nextId]);
+            if (isAlive(nextPlayer)) {
+              return { id: nextId, team: nextTeam, name: nextPlayer.name };
+            }
+          }
+        }
+      }
+
+      // Fallback
+      const currentTeam = __snowOpt(players.red, [currentPlayerId]) ? 'red' : (__snowOpt(players.blue, [currentPlayerId]) ? 'blue' : null);
+      if (currentTeam) {
+        const teamPlayers = Object.entries(players[currentTeam] || {})
+          .filter(([id, p]) => isAlive(p))
+          .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+        const myIdx = teamPlayers.findIndex(([id]) => id === currentPlayerId);
+        if (myIdx !== -1 && myIdx < teamPlayers.length - 1) {
+          const [id, p] = teamPlayers[myIdx + 1];
+          return { id, team: currentTeam, name: p.name };
+        }
+      }
+
+      const enemyTeam = currentTeam === 'red' ? 'blue' : (currentTeam === 'blue' ? 'red' : (firstTeam === 'red' ? 'blue' : 'red'));
+      const enemyPlayers = Object.entries(players[enemyTeam] || {})
+        .filter(([id, p]) => isAlive(p))
+        .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+      if (enemyPlayers.length > 0) {
+        const [id, p] = enemyPlayers[0];
+        return { id, team: enemyTeam, name: p.name };
+      }
+      return null;
+    }
+
+    // ============================================================
+    // ИНИЦИАЛИЗАЦИЯ
+    // ============================================================
+    async function initGame() {
+      try {
+        const snap = await get(gameRef);
+        const existing = snap.val();
+
+        if (!existing || !existing.status) {
+          await set(gameRef, {
+            screen: 'attract', status: 'lobby', mode: '1v1',
+            lives: { red: 3, blue: 3 },
+            players: { red: {}, blue: {} },
+            room: { red: {}, blue: {} },
+            firstTeam: 'red',
+            turn: { team: 'red', name: '...' },
+            activePlayerId: null, timer: null, preloadDone: false,
+            turnOrder: []
+          });
+          return;
+        }
+
+        firstTeam = existing.firstTeam || 'red';
+
+        if (existing.status === 'finished') {
+          // ВАЖНО: НЕ переводим автоматически в лобби — пусть TV покажет победителя.
+          // Ведущий сам нажмёт «НОВАЯ ИГРА».
+          // Но если старый формат (нет winner) — на всякий случай почистим.
+          if (existing.winner === undefined) {
+            await clearPlayersKeepRoom(existing);
+          }
+        } else if (existing.status === 'playing') {
+          const ok = await showModal({
+            icon: '⚠️', title: 'Игра уже идёт',
+            text: 'Сбросить текущую игру и вернуться в лобби? Все игроки вернутся в комнату.',
+            confirmText: 'СБРОСИТЬ', danger: true
+          });
+          if (ok) {
+            await moveAllPlayersToRoom(existing);
+          }
+        } else {
+          if (existing.screen !== 'attract') await update(gameRef, { screen: 'attract' });
+          if (!existing.room) await update(gameRef, { room: { red: {}, blue: {} } });
+          if (!existing.turnOrder) await update(gameRef, { turnOrder: [] });
+        }
+      } catch (e) {
+        showToast('Ошибка подключения: ' + e.message, 'error');
+      }
+    }
+
+    async function clearPlayersKeepRoom(data) {
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      stopAutoSkip();
+      await update(gameRef, {
+        screen: 'attract', status: 'lobby',
+        players: { red: {}, blue: {} },
+        activePlayerId: null, timer: null, preloadDone: false,
+        winner: null, last_shot: null, shots: null,
+        turnOrder: [],
+        turn: { team: firstTeam, name: '...' }
+      });
+      try { await remove(ref(db, 'games/battle_1/aim')); } catch (e) {}
+      try { await remove(ref(db, 'games/battle_1/last_shot')); } catch (e) {}
+      try { await remove(ref(db, 'games/battle_1/shots')); } catch (e) {}
+    }
+
+    async function moveAllPlayersToRoom(data) {
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      stopAutoSkip();
+
+      const players = data.players || {};
+      const roomUpdates = [];
+      ['red', 'blue'].forEach(team => {
+        Object.entries(players[team] || {}).forEach(([id, p]) => {
+          roomUpdates.push(set(ref(db, `games/battle_1/room/${team}/${id}`), {
+            name: p.name,
+            emoji: getPlayerEmoji(p),
+            joinedAt: p.joinedAt || Date.now(),
+            lastSeen: Date.now()
+          }));
+        });
+      });
+      await Promise.all(roomUpdates);
+
+      await update(gameRef, {
+        screen: 'attract', status: 'lobby',
+        players: { red: {}, blue: {} },
+        activePlayerId: null, timer: null, preloadDone: false,
+        winner: null, last_shot: null, shots: null,
+        turnOrder: [],
+        turn: { team: firstTeam, name: '...' }
+      });
+
+      try { await remove(ref(db, 'games/battle_1/aim')); } catch (e) {}
+      try { await remove(ref(db, 'games/battle_1/last_shot')); } catch (e) {}
+      try { await remove(ref(db, 'games/battle_1/shots')); } catch (e) {}
+    }
+
+    initGame();
+
+    // ============================================================
+    // АВТО-ПРОПУСК ХОДА
+    // ============================================================
+    function stopAutoSkip() {
+      if (autoSkipTimer) { clearTimeout(autoSkipTimer); autoSkipTimer = null; }
+      autoSkipForPlayerId = null;
+    }
+
+    // Проверяет, надо ли запланировать авто-пропуск.
+    // Если текущий activePlayerId offline — планирует skip через TURN_TIME + grace.
+    function scheduleAutoSkipIfNeeded(data) {
+      if (!data || data.status !== 'playing' || !data.preloadDone) {
+        stopAutoSkip();
+        return;
+      }
+      const activeId = data.activePlayerId;
+      if (!activeId) { stopAutoSkip(); return; }
+      if (autoSkipForPlayerId === activeId) return; // уже запланирован
+
+      const activeTeam = __snowOpt(data.players, ['red', activeId]) ? 'red' : (__snowOpt(data.players, ['blue', activeId]) ? 'blue' : null);
+      if (!activeTeam) { stopAutoSkip(); return; }
+      const activePlayer = data.players[activeTeam][activeId];
+      if (!activePlayer || !activePlayer.alive) { stopAutoSkip(); return; }
+
+      const online = isPlayerConnected(activePlayer);
+      stopAutoSkip();
+      if (online) return; // если онлайн — не трогаем, у него есть таймер на телефоне
+
+      // Игрок offline — планируем авто-пропуск
+      autoSkipForPlayerId = activeId;
+      autoSkipTimer = setTimeout(async () => {
+        autoSkipTimer = null;
+        autoSkipForPlayerId = null;
+        // Перечитываем данные перед skip
+        try {
+          const snap = await get(gameRef);
+          const fresh = snap.val();
+          if (!fresh || fresh.status !== 'playing') return;
+          if (fresh.activePlayerId !== activeId) return; // ход уже ушёл
+          await performSkipTurn(fresh, activeId, 'auto');
+        } catch (e) {}
+      }, TURN_TIME * 1000 + AUTO_SKIP_GRACE_MS);
+    }
+
+    async function performSkipTurn(data, currentPlayerId, source) {
+      const next = findNextPlayer(data, currentPlayerId);
+      if (!next) {
+        showToast('Нет живых игроков для передачи хода', 'error');
+        return;
+      }
+      try {
+        await update(gameRef, {
+          activePlayerId: next.id,
+          turn: { team: next.team, name: next.name }
+        });
+        try { await remove(ref(db, 'games/battle_1/aim')); } catch (e) {}
+        if (source === 'auto') {
+          showToast(`Авто-пропуск: ход → ${next.name}`, 'info');
+        } else {
+          showToast(`Ход передан: ${next.name}`, 'success');
+        }
+      } catch (e) {
+        showToast('Ошибка пропуска: ' + e.message, 'error');
+      }
+    }
+
+    window.skipTurn = async () => {
+      if (__snowOpt(currentData, ['status']) !== 'playing') return;
+      const activeId = currentData.activePlayerId;
+      if (!activeId) {
+        playError();
+        showToast('Нет активного игрока', 'error');
+        return;
+      }
+
+      const ok = await showModal({
+        icon: '⏭️', title: 'Пропустить ход?',
+        text: 'Текущий игрок потеряет ход, очередь перейдёт следующему.',
+        confirmText: 'ПРОПУСТИТЬ', danger: false
+      });
+      if (!ok) return;
+
+      playClick();
+      await performSkipTurn(currentData, activeId, 'manual');
+    };
+
+    // ============================================================
+    // ДЕЙСТВИЯ
+    // ============================================================
+    window.setMode = (mode) => {
+      if (__snowOpt(currentData, ['status']) === 'playing' || __snowOpt(currentData, ['status']) === 'finished') return;
+      playClick();
+      const parts = mode.split('v');
+      const n = Math.max(1, Math.min(4, parseInt(parts[0]) || 1));
+      unfairRed = n; unfairBlue = n;
+      updateUnfairSelectorUI();
+      update(gameRef, { mode }).catch(e => showToast(e.message, 'error'));
+    };
+
+    window.setFirstTeam = (team) => {
+      if (__snowOpt(currentData, ['status']) === 'playing' || __snowOpt(currentData, ['status']) === 'finished') return;
+      playClick();
+      firstTeam = team;
+      update(gameRef, { firstTeam: team }).catch(e => showToast(e.message, 'error'));
+    };
+
+    window.changeUnfair = (team, delta) => {
+      if (__snowOpt(currentData, ['status']) === 'playing' || __snowOpt(currentData, ['status']) === 'finished') return;
+      playClick();
+      if (team === 'red') unfairRed = Math.max(1, Math.min(4, unfairRed + delta));
+      else unfairBlue = Math.max(1, Math.min(4, unfairBlue + delta));
+      updateUnfairSelectorUI();
+    };
+
+    function updateUnfairSelectorUI() {
+      document.getElementById('unfair-red').innerText = unfairRed;
+      document.getElementById('unfair-blue').innerText = unfairBlue;
+      document.getElementById('unfair-red-minus').disabled = unfairRed <= 1;
+      document.getElementById('unfair-red-plus').disabled = unfairRed >= 4;
+      document.getElementById('unfair-blue-minus').disabled = unfairBlue <= 1;
+      document.getElementById('unfair-blue-plus').disabled = unfairBlue >= 4;
+      document.getElementById('unfair-badge').style.display = unfairRed !== unfairBlue ? 'inline-block' : 'none';
+    }
+
+    window.applyUnfair = (event) => {
+      if (__snowOpt(currentData, ['status']) === 'playing' || __snowOpt(currentData, ['status']) === 'finished') return;
+      if (unfairRed === unfairBlue) {
+        playError();
+        const btn = __snowOpt(event, ['target']) || document.getElementById('unfair-apply-btn');
+        btn.classList.add('animate-shake');
+        const orig = btn.innerText;
+        btn.innerText = '⚠️ НУЖНЫ РАЗНЫЕ КОМАНДЫ';
+        setTimeout(() => { btn.classList.remove('animate-shake'); btn.innerText = orig; }, 1500);
+        return;
+      }
+      playSuccess();
+      update(gameRef, { mode: `${unfairRed}v${unfairBlue}` }).catch(e => showToast(e.message, 'error'));
+    };
+
+    window.showQR = async () => {
+      if (__snowOpt(currentData, ['status']) !== 'lobby') return;
+      if (__snowOpt(currentData, ['screen']) === 'qr') return;
+      playClick();
+      await update(gameRef, { screen: 'qr' }).catch(e => showToast(e.message, 'error'));
+    };
+
+    // ============================================================
+    // РУЧНОЙ ВЫБОР ИГРОКОВ
+    // ============================================================
+    window.addToGame = async (team, id) => {
+      if (__snowOpt(currentData, ['status']) !== 'lobby') return;
+      const { redMax, blueMax } = parseMode(currentData.mode);
+      const max = team === 'red' ? redMax : blueMax;
+      const activeCount = Object.keys(__snowOpt(currentData.players, [team]) || {}).length;
+
+      if (activeCount >= max) {
+        playError();
+        showToast(`В команде ${team === 'red' ? 'красных' : 'синих'} уже ${max} игрок(ов)`, 'error');
+        return;
+      }
+
+      const roomPlayer = __snowOpt(currentData.room, [team, id]);
+      if (!roomPlayer) return;
+
+      const { redLives, blueLives } = calculateLives(currentData.mode);
+      const lives = team === 'red' ? redLives : blueLives;
+
+      playClick();
+      try {
+        await set(ref(db, `games/battle_1/players/${team}/${id}`), {
+          name: roomPlayer.name,
+          emoji: getPlayerEmoji(roomPlayer),
+          lives,
+          alive: true,
+          connected: true,
+          joinedAt: roomPlayer.joinedAt || Date.now(),
+          lastSeen: Date.now()
+        });
+        await remove(ref(db, `games/battle_1/room/${team}/${id}`));
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    };
+
+    window.removeFromGame = async (team, id) => {
+      if (__snowOpt(currentData, ['status']) !== 'lobby') return;
+      const player = __snowOpt(currentData.players, [team, id]);
+      if (!player) return;
+      playClick();
+      try {
+        await set(ref(db, `games/battle_1/room/${team}/${id}`), {
+          name: player.name,
+          emoji: getPlayerEmoji(player),
+          joinedAt: player.joinedAt || Date.now(),
+          lastSeen: Date.now()
+        });
+        await remove(ref(db, `games/battle_1/players/${team}/${id}`));
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    };
+
+    window.kickFromRoom = async (team, id) => {
+      if (__snowOpt(currentData, ['status']) !== 'lobby') return;
+      const ok = await showModal({
+        icon: '👋', title: 'Кикнуть игрока?',
+        text: 'Игрок будет удалён из комнаты ожидания.',
+        confirmText: 'КИКНУТЬ', danger: true
+      });
+      if (!ok) return;
+      try {
+        await remove(ref(db, `games/battle_1/room/${team}/${id}`));
+        showToast('Игрок кикнут', 'info');
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    };
+
+    // ============================================================
+    // ОСНОВНОЙ СЛУШАТЕЛЬ
+    // ============================================================
+    onValue(gameRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+      currentData = data;
+
+      const status = data.status || 'lobby';
+      const screen = data.screen || 'attract';
+      const mode = data.mode || '1v1';
+      const { redMax, blueMax, isUnfair } = parseMode(mode);
+
+      // Переключение панелей — дёшево, но тоже через хеш, чтобы не дёргать DOM
+      const panelHash = `panel:${status}`;
+      if (panelHash !== `panel:${window.__lastPanelStatus || ''}`) {
+        window.__lastPanelStatus = status;
+        document.getElementById('lobby-controls').classList.toggle('hidden', status !== 'lobby');
+        document.getElementById('game-controls').classList.toggle('hidden', status !== 'playing');
+        document.getElementById('finished-controls').classList.toggle('hidden', status !== 'finished');
+        document.getElementById('game-controls').classList.toggle('flex', status === 'playing');
+        document.getElementById('finished-controls').classList.toggle('flex', status === 'finished');
+      }
+
+      // Хеш для остального UI
+      const uiHash = JSON.stringify({
+        s: status,
+        sc: screen,
+        m: mode,
+        ft: data.firstTeam,
+        ap: data.activePlayerId,
+        t: data.turn,
+        tm: data.timer,
+        pd: data.preloadDone,
+        w: data.winner,
+        pr: data.players,
+        rm: data.room
+      });
+
+      const screenLabels = { attract: 'ЗАСТАВКА', qr: 'QR-КОДЫ', game: 'ИГРА', winner: 'ПОБЕДИТЕЛЬ' };
+      const screenColors = { attract: '#fff', qr: '#22d3ee', game: '#22c55e', winner: '#fbbf24' };
+      const screenEl = document.getElementById('screen-status');
+      screenEl.innerText = screenLabels[screen] || 'ЗАСТАВКА';
+      screenEl.style.color = screenColors[screen] || '#fff';
+
+      if (data.firstTeam) {
+        firstTeam = data.firstTeam;
+        document.getElementById('btn-first-red').classList.toggle('active-red', firstTeam === 'red');
+        document.getElementById('btn-first-blue').classList.toggle('active-blue', firstTeam === 'blue');
+      }
+
+      if (data.mode) {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        if (document.getElementById(`btn-${data.mode}`)) document.getElementById(`btn-${data.mode}`).classList.add('active');
+        if (isUnfair) {
+          if (unfairRed !== redMax || unfairBlue !== blueMax) {
+            unfairRed = redMax; unfairBlue = blueMax;
+            updateUnfairSelectorUI();
+          }
+        }
+        document.getElementById('mode-display').innerText = `РЕЖИМ: ${redMax} vs ${blueMax}${isUnfair ? ' ⚔️' : ''}`;
+        document.getElementById('mode-display').style.color = isUnfair ? '#fbbf24' : '#22d3ee';
+      }
+
+      const inGame = status === 'playing' || status === 'finished';
+      document.querySelectorAll('.mode-btn, .team-btn, .num-btn, #unfair-apply-btn').forEach(b => b.disabled = inGame);
+      document.getElementById('btn-show-qr').disabled = inGame || screen === 'qr';
+
+      // Кнопка skip-turn доступна только в игре
+      const skipBtn = document.getElementById('btn-skip-turn');
+      if (skipBtn) skipBtn.disabled = status !== 'playing' || !data.activePlayerId;
+
+      // Ререндер — только если реально изменилось
+      if (uiHash !== lastUIHash) {
+        lastUIHash = uiHash;
+        renderActivePlayers(data, redMax, blueMax);
+        renderRoomPlayers(data);
+        updateStartButton(data, redMax, blueMax);
+        if (status === 'playing') updateGameView(data, mode);
+        if (status === 'finished') updateFinishedView(data);
+      }
+
+      // Авто-пропуск — всегда, даже если UI не менялся
+      scheduleAutoSkipIfNeeded(data);
+    });
+
+    // ============================================================
+    // РЕНДЕР
+    // ============================================================
+    function renderActivePlayers(data, redMax, blueMax) {
+      const render = (team, containerId, countId, max) => {
+        const players = Object.entries(__snowOpt(data.players, [team]) || {});
+        const container = document.getElementById(containerId);
+        document.getElementById(countId).innerText = `${players.length}/${max}`;
+
+        if (players.length === 0) {
+          container.innerHTML = `<div class="text-center text-white/25 italic py-3 text-xs">Пусто</div>`;
+          return;
+        }
+        container.innerHTML = players.map(([id, p]) => {
+          const offline = !isPlayerConnected(p);
+          return `
+            <div class="player-row active">
+              <div class="avatar avatar-sm">${escapeHtml(getPlayerEmoji(p))}</div>
+              <div class="name">${escapeHtml(p.name)}${offline ? ' <span class="offline-tag">OFFLINE</span>' : ''}</div>
+              <button class="kick-btn" onclick="removeFromGame('${team}', '${id}')" title="Вернуть в комнату">↩</button>
+            </div>
+          `;
+        }).join('');
+      };
+      render('red', 'active-red', 'count-red', redMax);
+      render('blue', 'active-blue', 'count-blue', blueMax);
+    }
+
+    function renderRoomPlayers(data) {
+      const render = (team, containerId, countId) => {
+        const players = Object.entries(__snowOpt(data.room, [team]) || {})
+          .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+        const container = document.getElementById(containerId);
+        document.getElementById(countId).innerText = players.length;
+
+        if (players.length === 0) {
+          container.innerHTML = `<div class="text-center text-white/25 italic py-3 text-xs">Пусто</div>`;
+          return;
+        }
+        container.innerHTML = players.map(([id, p]) => {
+          const offline = !isPlayerConnected(p);
+          return `
+            <div class="player-row clickable" onclick="addToGame('${team}', '${id}')">
+              <div class="avatar avatar-sm">${escapeHtml(getPlayerEmoji(p))}</div>
+              <div class="name">${escapeHtml(p.name)}${offline ? ' <span class="offline-tag">OFFLINE</span>' : ''}</div>
+              <span class="text-cyan-400/60 text-sm">➕</span>
+              <button class="kick-btn" onclick="event.stopPropagation(); kickFromRoom('${team}', '${id}')" title="Кикнуть">✖</button>
+            </div>
+          `;
+        }).join('');
+      };
+      render('red', 'room-red', 'room-count-red');
+      render('blue', 'room-blue', 'room-count-blue');
+      const total = Object.keys(__snowOpt(data.room, ['red']) || {}).length + Object.keys(__snowOpt(data.room, ['blue']) || {}).length;
+      document.getElementById('room-count').innerText = `${total} игроков`;
+    }
+
+    function updateStartButton(data, redMax, blueMax) {
+      const btn = document.getElementById('btn-start');
+      if (data.status !== 'lobby') return;
+
+      const redCount = Object.keys(__snowOpt(data.players, ['red']) || {}).length;
+      const blueCount = Object.keys(__snowOpt(data.players, ['blue']) || {}).length;
+      const roomRed = Object.keys(__snowOpt(data.room, ['red']) || {}).length;
+      const roomBlue = Object.keys(__snowOpt(data.room, ['blue']) || {}).length;
+
+      const activeReady = redCount >= redMax && blueCount >= blueMax;
+      const canAutoFill = (redCount + roomRed) >= redMax && (blueCount + roomBlue) >= blueMax;
+
+      const shownRed = Math.min(redCount + roomRed, redMax);
+      const shownBlue = Math.min(blueCount + roomBlue, blueMax);
+
+      if (activeReady || canAutoFill) {
+        btn.disabled = false;
+        btn.innerText = canAutoFill && !activeReady
+          ? `🚀 НАЧАТЬ БОЙ (${shownRed}/${redMax} vs ${shownBlue}/${blueMax})`
+          : '🚀 НАЧАТЬ БОЙ';
+        btn.classList.add('pulse-status');
+      } else {
+        btn.disabled = true;
+        btn.innerText = `ОЖИДАНИЕ (${shownRed}/${redMax} vs ${shownBlue}/${blueMax})`;
+        btn.classList.remove('pulse-status');
+      }
+    }
+
+    function updateGameView(data, mode) {
+      const isPreloading = !data.preloadDone;
+      const { isUnfair } = parseMode(mode);
+      const { redLives, blueLives } = calculateLives(mode);
+
+      const title = document.getElementById('game-status-title');
+      if (isPreloading) {
+        title.innerText = 'ПРЕЛОУДИНГ...';
+        title.className = 'text-3xl font-black text-yellow-400 mb-3 pulse-status';
+      } else {
+        title.innerText = isUnfair ? '⚔️ НЕЧЕСТНЫЙ БОЙ' : 'ИГРА ИДЕТ';
+        title.className = isUnfair
+          ? 'text-3xl font-black text-yellow-400 mb-3'
+          : 'text-3xl font-black text-green-400 mb-3';
+      }
+
+      const turnInfo = document.getElementById('mod-turn-info');
+      if (data.turn && data.preloadDone) {
+        turnInfo.innerText = `ХОД: ${(data.turn.name || '').toUpperCase()}`;
+        turnInfo.style.color = data.turn.team === 'red' ? '#ff3b5c' : '#3d8bff';
+      } else {
+        turnInfo.innerText = 'ПОДГОТОВКА...';
+        turnInfo.style.color = '#fbbf24';
+      }
+
+      const redTotal = Object.values(__snowOpt(data.players, ['red']) || {}).reduce((s, p) => s + (p.alive ? p.lives : 0), 0);
+      const blueTotal = Object.values(__snowOpt(data.players, ['blue']) || {}).reduce((s, p) => s + (p.alive ? p.lives : 0), 0);
+      const maxRed = redLives * Math.max(1, Object.keys(__snowOpt(data.players, ['red']) || {}).length);
+      const maxBlue = blueLives * Math.max(1, Object.keys(__snowOpt(data.players, ['blue']) || {}).length);
+
+      document.getElementById('mod-hp-red').innerText = `❤️ ${redTotal} / ${maxRed}`;
+      document.getElementById('mod-hp-blue').innerText = `❤️ ${blueTotal} / ${maxBlue}`;
+      document.getElementById('hp-fill-red').style.width = maxRed > 0 ? `${(redTotal / maxRed) * 100}%` : '0%';
+      document.getElementById('hp-fill-blue').style.width = maxBlue > 0 ? `${(blueTotal / maxBlue) * 100}%` : '0%';
+
+      const renderGameList = (team, listId) => {
+        const players = Object.entries(__snowOpt(data.players, [team]) || {});
+        const list = document.getElementById(listId);
+        if (players.length === 0) {
+          list.innerHTML = `<li class="text-white/25 italic text-center py-2 text-xs">—</li>`;
+          return;
+        }
+        list.innerHTML = players.map(([id, p]) => {
+          const isDead = !p.alive || p.lives <= 0;
+          const isActive = data.activePlayerId === id;
+          const offline = !isPlayerConnected(p);
+          const hearts = isDead ? '💀' : (p.lives <= 5 ? '❤️'.repeat(p.lives) : `❤️×${p.lives}`);
+          return `
+            <li class="flex justify-between items-center p-2 rounded-lg ${isActive ? 'bg-yellow-500/15 border border-yellow-500/40' : 'bg-black/25'} ${isDead ? 'opacity-40' : ''}">
+              <span class="font-bold truncate text-sm">${isActive ? '▶ ' : ''}${escapeHtml(getPlayerEmoji(p))} ${escapeHtml(p.name)}${offline ? ' <span class="offline-tag">OFF</span>' : ''}</span>
+              <span class="ml-2 text-xs">${hearts}</span>
+            </li>
+          `;
+        }).join('');
+      };
+      renderGameList('red', 'game-list-red');
+      renderGameList('blue', 'game-list-blue');
+
+      const timerInfo = document.getElementById('mod-timer-info');
+      timerInfo.innerText = (data.timer !== null && data.timer !== undefined) ? `⏱️ Прелоадинг: ${data.timer} сек` : '';
+    }
+
+    function updateFinishedView(data) {
+      const title = document.getElementById('finish-title');
+      const emoji = document.getElementById('finish-emoji');
+      const subtitle = document.getElementById('finish-subtitle');
+
+      if (data.winner === 'red') {
+        title.innerText = 'КРАСНЫЕ ПОБЕДИЛИ!';
+        title.className = 'text-4xl font-black mb-3 text-red-500';
+        emoji.innerText = '🔴';
+        subtitle.innerText = 'ТАКТИКА, СИЛА, ПОБЕДА';
+      } else if (data.winner === 'blue') {
+        title.innerText = 'СИНИЕ ПОБЕДИЛИ!';
+        title.className = 'text-4xl font-black mb-3 text-blue-500';
+        emoji.innerText = '🔵';
+        subtitle.innerText = 'ЛЁД, СКОРОСТЬ, ТОЧНОСТЬ';
+      } else {
+        title.innerText = 'ИГРА ОКОНЧЕНА';
+        title.className = 'text-4xl font-black mb-3 text-white';
+        emoji.innerText = '🏁';
+        subtitle.innerText = 'Ведущий завершил бой';
+      }
+    }
+
+    // ============================================================
+    // ЗАВЕРШЕНИЕ
+    // ============================================================
+    window.endGame = async () => {
+      if (__snowOpt(currentData, ['status']) !== 'playing') return;
+      const ok = await showModal({
+        icon: '⏹️', title: 'Завершить бой?',
+        text: 'Игра будет окончена, победитель не определён.',
+        confirmText: 'ЗАВЕРШИТЬ', danger: true
+      });
+      if (!ok) return;
+      try {
+        stopAutoSkip();
+        await update(gameRef, {
+          status: 'finished', screen: 'winner', winner: 'none',
+          activePlayerId: null, timer: null
+        });
+        try { await remove(ref(db, 'games/battle_1/aim')); } catch (e) {}
+        playSuccess();
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    window.returnToLobby = async () => {
+      if (__snowOpt(currentData, ['status']) !== 'playing') return;
+      const ok = await showModal({
+        icon: '🔄', title: 'Вернуться в лобби?',
+        text: 'Все игроки перейдут в комнату ожидания.',
+        confirmText: 'В ЛОББИ', danger: true
+      });
+      if (!ok) return;
+      try {
+        await moveAllPlayersToRoom(currentData);
+        playSuccess();
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    window.newGame = async () => {
+      if (__snowOpt(currentData, ['status']) !== 'finished') return;
+      playClick();
+
+      const ok = await showModal({
+        icon: '🔄', title: 'Новая игра?',
+        text: 'Игроки из прошлой игры НЕ вернутся в комнату автоматически. Кто хочет играть — должен отсканировать QR заново.',
+        confirmText: 'НАЧАТЬ', danger: false
+      });
+      if (!ok) return;
+
+      try {
+        await clearPlayersKeepRoom(currentData);
+        playSuccess();
+        showToast('Готово к новой игре. Покажите QR-код.', 'success');
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    // ============================================================
+    // СТАРТ ИГРЫ
+    // ============================================================
+    document.getElementById('btn-start').onclick = async () => {
+      if (isStarting) return;
+      isStarting = true;
+      playClick();
+
+      const btn = document.getElementById('btn-start');
+      const originalText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '⏳ ЗАПУСК...';
+
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+
+      try {
+        const snap = await get(gameRef);
+        const data = snap.val();
+        if (!data || data.status !== 'lobby') return;
+
+        const mode = data.mode || '1v1';
+        const { redMax, blueMax } = parseMode(mode);
+        const { redLives, blueLives } = calculateLives(mode);
+
+        let playersRed = Object.assign({}, __snowOpt(data.players, ['red']) || {});
+        let playersBlue = Object.assign({}, __snowOpt(data.players, ['blue']) || {});
+        const roomRed = __snowOpt(data.room, ['red']) || {};
+        const roomBlue = __snowOpt(data.room, ['blue']) || {};
+
+        // Убираем лишних из активных в комнату
+        const extraRed = Object.keys(playersRed).slice(redMax);
+        const extraBlue = Object.keys(playersBlue).slice(blueMax);
+        for (const id of extraRed) {
+          await set(ref(db, `games/battle_1/room/red/${id}`), {
+            name: playersRed[id].name,
+            emoji: getPlayerEmoji(playersRed[id]),
+            joinedAt: playersRed[id].joinedAt || Date.now(),
+            lastSeen: Date.now()
+          });
+          await remove(ref(db, `games/battle_1/players/red/${id}`));
+          delete playersRed[id];
+        }
+        for (const id of extraBlue) {
+          await set(ref(db, `games/battle_1/room/blue/${id}`), {
+            name: playersBlue[id].name,
+            emoji: getPlayerEmoji(playersBlue[id]),
+            joinedAt: playersBlue[id].joinedAt || Date.now(),
+            lastSeen: Date.now()
+          });
+          await remove(ref(db, `games/battle_1/players/blue/${id}`));
+          delete playersBlue[id];
+        }
+
+        // Добираем из комнаты
+        if (Object.keys(playersRed).length < redMax) {
+          const sorted = Object.entries(roomRed).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+          for (const [id, p] of sorted) {
+            if (Object.keys(playersRed).length >= redMax) break;
+            playersRed[id] = {
+              name: p.name,
+              emoji: getPlayerEmoji(p),
+              lives: redLives,
+              alive: true,
+              connected: true,
+              joinedAt: p.joinedAt || Date.now(),
+              lastSeen: Date.now()
+            };
+            await set(ref(db, `games/battle_1/players/red/${id}`), playersRed[id]);
+            await remove(ref(db, `games/battle_1/room/red/${id}`));
+          }
+        }
+        if (Object.keys(playersBlue).length < blueMax) {
+          const sorted = Object.entries(roomBlue).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+          for (const [id, p] of sorted) {
+            if (Object.keys(playersBlue).length >= blueMax) break;
+            playersBlue[id] = {
+              name: p.name,
+              emoji: getPlayerEmoji(p),
+              lives: blueLives,
+              alive: true,
+              connected: true,
+              joinedAt: p.joinedAt || Date.now(),
+              lastSeen: Date.now()
+            };
+            await set(ref(db, `games/battle_1/players/blue/${id}`), playersBlue[id]);
+            await remove(ref(db, `games/battle_1/room/blue/${id}`));
+          }
+        }
+
+        if (Object.keys(playersRed).length < redMax || Object.keys(playersBlue).length < blueMax) {
+          playError();
+          showToast(`Недостаточно игроков (нужно: ${redMax} vs ${blueMax})`, 'error');
+          btn.disabled = false;
+          btn.innerText = originalText;
+          isStarting = false;
+          return;
+        }
+
+        // Координаты
+        const usedYRed = [], usedYBlue = [];
+        const coordUpdates = [];
+        Object.entries(playersRed).forEach(([id, p]) => {
+          if (p.posX == null || p.posY == null) {
+            let posX, posY, attempts = 0;
+            do {
+              posX = 5 + Math.random() * 15;
+              posY = 20 + Math.random() * 60;
+              attempts++;
+            } while (usedYRed.some(y => Math.abs(y - posY) < 8) && attempts < 100);
+            usedYRed.push(posY);
+            coordUpdates.push(update(ref(db, `games/battle_1/players/red/${id}`), { posX, posY }));
+          } else usedYRed.push(p.posY);
+        });
+        Object.entries(playersBlue).forEach(([id, p]) => {
+          if (p.posX == null || p.posY == null) {
+            let posX, posY, attempts = 0;
+            do {
+              posX = 80 + Math.random() * 15;
+              posY = 20 + Math.random() * 60;
+              attempts++;
+            } while (usedYBlue.some(y => Math.abs(y - posY) < 8) && attempts < 100);
+            usedYBlue.push(posY);
+            coordUpdates.push(update(ref(db, `games/battle_1/players/blue/${id}`), { posX, posY }));
+          } else usedYBlue.push(p.posY);
+        });
+        if (coordUpdates.length > 0) await Promise.all(coordUpdates);
+
+        // Жизни
+        const livesUpdates = [];
+        Object.keys(playersRed).forEach(id => livesUpdates.push(update(ref(db, `games/battle_1/players/red/${id}`), { lives: redLives, alive: true })));
+        Object.keys(playersBlue).forEach(id => livesUpdates.push(update(ref(db, `games/battle_1/players/blue/${id}`), { lives: blueLives, alive: true })));
+        await Promise.all(livesUpdates);
+        await update(gameRef, { lives: { red: redLives, blue: blueLives } });
+
+        // Первый игрок — из выбранной firstTeam, отсортированный по joinedAt
+        const firstTeamPlayers = firstTeam === 'red' ? playersRed : playersBlue;
+        const firstSorted = Object.entries(firstTeamPlayers)
+          .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+        const firstEntry = firstSorted[0];
+        if (!firstEntry) {
+          playError();
+          showToast('Нет игроков в выбранной команде!', 'error');
+          btn.disabled = false;
+          btn.innerText = originalText;
+          isStarting = false;
+          return;
+        }
+
+        // Строим turnOrder (красные и синие по joinedAt, но с учётом firstTeam —
+        // чтобы первый игрок был из выбранной команды; полный порядок — по joinedAt)
+        const turnOrder = buildTurnOrderFromPlayers({ red: playersRed, blue: playersBlue });
+        // Убедимся, что первый ход у firstEntry.id — если нет, переставим в начало
+        const idxFirst = turnOrder.indexOf(firstEntry[0]);
+        if (idxFirst > 0) {
+          turnOrder.splice(idxFirst, 1);
+          turnOrder.unshift(firstEntry[0]);
+        }
+
+        await update(gameRef, {
+          screen: 'game', status: 'playing',
+          turn: { team: firstTeam, name: firstEntry[1].name },
+          activePlayerId: firstEntry[0],
+          timer: 10, preloadDone: false, winner: null,
+          turnOrder
+        });
+
+        playStart();
+
+        let countdown = 10;
+        countdownInterval = setInterval(async () => {
+          countdown--;
+          if (countdown > 0) {
+            await update(gameRef, { timer: countdown }).catch(() => {});
+          } else {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            await update(gameRef, { timer: null, preloadDone: true }).catch(() => {});
+          }
+        }, 1000);
+
+      } catch (e) {
+        showToast('Ошибка старта: ' + e.message, 'error');
+        btn.disabled = false;
+        btn.innerText = originalText;
+      } finally {
+        isStarting = false;
+      }
+    };
+
+    document.addEventListener('click', () => { getAudioCtx(); }, { once: true });
+    document.addEventListener('touchstart', () => { getAudioCtx(); }, { once: true });
+
+    const unfairDetails = document.getElementById('unfair-details');
+    const unfairArrow = document.getElementById('unfair-arrow');
+    unfairDetails.addEventListener('toggle', () => {
+      unfairArrow.style.transform = unfairDetails.open ? 'rotate(180deg)' : 'rotate(0)';
+    });
+
+    updateUnfairSelectorUI();
+  </script>
+</body>
+</html>

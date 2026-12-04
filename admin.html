@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#03080f">
+  <title>ENDORPHIN | АДМИН-ПАНЕЛЬ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=JetBrains+Mono:wght@700;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-deep: #03080f;
+      --bg-mid: #0a2540;
+      --ice: #7fe3ff;
+      --ice-bright: #22d3ee;
+      --amber: #fbbf24;
+      --red-team: #ff3b5c;
+      --blue-team: #3d8bff;
+      --glass-bg: rgba(10, 37, 64, 0.6);
+      --glass-border: rgba(127, 227, 255, 0.28);
+      --text-dim: rgba(168, 230, 255, 0.7);
+      --text-dimmer: rgba(168, 230, 255, 0.45);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, var(--bg-mid) 0%, var(--bg-deep) 70%);
+      font-family: 'Montserrat', sans-serif;
+      color: #fff;
+      min-height: 100dvh;
+      position: relative;
+      margin: 0;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-title {
+      background: linear-gradient(180deg, #fff 0%, #a8e6ff 55%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 30px rgba(34, 211, 238, 0.3);
+    }
+
+    .back-btn {
+      padding: 0.5rem 0.9rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 0.7rem;
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: all 0.2s;
+      letter-spacing: 0.08em;
+    }
+    .back-btn:hover { background: rgba(34,211,238,0.12); color: var(--ice-bright); border-color: rgba(34,211,238,0.4); }
+
+    .tab-btn {
+      transition: all 0.2s;
+      border: 2px solid rgba(255,255,255,0.08);
+      background: rgba(0,0,0,0.25);
+      color: var(--text-dim);
+    }
+    .tab-btn:hover:not(.active) {
+      border-color: rgba(127, 227, 255, 0.35);
+      color: var(--ice);
+      background: rgba(34, 211, 238, 0.06);
+    }
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--ice-bright);
+      border-color: var(--ice-bright);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.3), inset 0 0 15px rgba(34, 211, 238, 0.08);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 10px 16px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(127, 227, 255, 0.2);
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .status-bar .sb-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: rgba(168, 230, 255, 0.6);
+    }
+    .status-bar .sb-val {
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .status-bar .sb-val.ok { color: #22c55e; }
+    .status-bar .sb-val.warn { color: var(--amber); }
+    .status-bar .sb-val.danger { color: var(--red-team); }
+
+    .msg-item {
+      transition: all 0.2s ease;
+    }
+    .msg-item:hover {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+    .msg-item:hover .delete-btn { opacity: 1; }
+    .delete-btn {
+      opacity: 0.5;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .delete-btn:hover { transform: scale(1.15); }
+
+    .admin-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1.5px solid rgba(127, 227, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #fff;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .admin-input:focus {
+      border-color: var(--ice-bright);
+      box-shadow: 0 0 15px rgba(34, 211, 238, 0.25);
+    }
+    .admin-input::placeholder { color: rgba(255, 255, 255, 0.25); }
+    .admin-input.error {
+      border-color: var(--red-team);
+      box-shadow: 0 0 15px rgba(255, 59, 92, 0.3);
+    }
+
+    .admin-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: rgba(168, 230, 255, 0.65);
+      margin-bottom: 6px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 92vw;
+    }
+    .toast {
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fff;
+      animation: toastIn 0.3s ease-out;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      white-space: nowrap;
+      max-width: 92vw;
+    }
+    .toast.success { background: rgba(34, 197, 94, 0.25); border: 1px solid rgba(34, 197, 94, 0.5); }
+    .toast.error { background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(239, 68, 68, 0.5); }
+    .toast.info { background: rgba(34, 211, 238, 0.25); border: 1px solid rgba(34, 211, 238, 0.5); }
+    @keyframes toastIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .ad-preview {
+      width: 100%;
+      height: 110px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px dashed rgba(127, 227, 255, 0.25);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .ad-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .ad-preview .placeholder {
+      color: rgba(168, 230, 255, 0.3);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .ticker-preview {
+      height: 48px;
+      background: rgba(0, 0, 0, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .ticker-preview::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 2px; height: 100%;
+      background: var(--ice-bright);
+      box-shadow: 0 0 10px var(--ice-bright);
+      z-index: 2;
+    }
+    .ticker-preview-inner {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: tickerPreview 14s linear infinite;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ice-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @keyframes tickerPreview {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .char-counter {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+      text-align: right;
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .char-counter.warn { color: var(--amber); }
+    .char-counter.danger { color: var(--red-team); }
+
+    .save-btn {
+      background: linear-gradient(135deg, var(--ice-bright), var(--blue-team));
+      color: #000;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: all 0.2s;
+    }
+    .save-btn:hover:not(:disabled) {
+      box-shadow: 0 0 50px rgba(34, 211, 238, 0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+      transform: translateY(-1px);
+    }
+    .save-btn:active:not(:disabled) { transform: scale(0.98); }
+    .save-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .send-btn {
+      background: linear-gradient(135deg, var(--ice-bright), var(--blue-team));
+      color: #000;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+    .send-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(34,211,238,0.4); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .reset-btn {
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+    }
+    .reset-btn:active:not(:disabled) { transform: scale(0.98); }
+    .reset-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .reset-btn.soft {
+      background: rgba(251, 191, 36, 0.15);
+      border: 2px solid rgba(251, 191, 36, 0.5);
+      color: #fcd34d;
+    }
+    .reset-btn.soft:hover:not(:disabled) {
+      background: rgba(251, 191, 36, 0.3);
+      color: #fff;
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+    }
+
+    .reset-btn.full {
+      background: rgba(239, 68, 68, 0.15);
+      border: 2px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .reset-btn.full:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.3);
+      color: #fff;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+    }
+
+    .reset-btn.hard {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      border: 2px solid #ef4444;
+      color: #fff;
+    }
+    .reset-btn.hard:hover:not(:disabled) {
+      background: linear-gradient(135deg, #991b1b, #b91c1c);
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.5);
+    }
+
+    .reset-card {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .reset-card.soft { border-color: rgba(251, 191, 36, 0.3); }
+    .reset-card.full { border-color: rgba(239, 68, 68, 0.3); }
+    .reset-card.hard { border-color: rgba(239, 68, 68, 0.6); }
+
+    .clear-btn {
+      color: #fca5a5;
+      transition: all 0.2s;
+    }
+    .clear-btn:hover {
+      color: #fff;
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: rgba(168, 230, 255, 0.3);
+      padding: 40px 20px;
+      font-style: italic;
+      font-size: 0.85rem;
+    }
+    .empty-state .icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-backdrop.hidden { display: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalIn {
+      from { transform: translateY(20px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-card {
+      background: rgba(10, 37, 64, 0.98);
+      border: 1px solid rgba(127, 227, 255, 0.35);
+      border-radius: 1.5rem;
+      padding: 1.6rem;
+      max-width: 420px;
+      width: 100%;
+      animation: modalIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .modal-icon { font-size: 2.5rem; text-align: center; margin-bottom: 0.6rem; }
+    .modal-title { font-size: 1.15rem; font-weight: 900; text-align: center; margin-bottom: 0.5rem; letter-spacing: 0.03em; }
+    .modal-text { font-size: 0.85rem; text-align: center; color: var(--text-dim); line-height: 1.5; margin-bottom: 1.2rem; }
+    .modal-text .highlight {
+      color: #fff;
+      font-weight: 700;
+      background: rgba(34, 211, 238, 0.1);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .modal-actions { display: flex; gap: 0.6rem; }
+    .modal-btn {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 0.85rem;
+      font-weight: 900;
+      font-size: 0.82rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+    .modal-btn.cancel {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.15);
+      color: var(--text-dim);
+    }
+    .modal-btn.cancel:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .modal-btn.danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+    .modal-btn.danger:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(239,68,68,0.5); }
+
+    /* ПАРОЛЬ-ГЕЙТ */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: radial-gradient(circle at 50% 30%, #0a2540 0%, #03080f 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .auth-screen.hidden { display: none; }
+
+    .auth-card {
+      background: rgba(10, 37, 64, 0.95);
+      border: 1.5px solid rgba(127, 227, 255, 0.35);
+      border-radius: 1.75rem;
+      padding: 2rem 1.75rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow:
+        0 25px 70px rgba(0,0,0,0.7),
+        0 0 80px rgba(34, 211, 238, 0.1),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      animation: modalIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .auth-lock {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 0 25px rgba(34, 211, 238, 0.5));
+      animation: lockFloat 3s ease-in-out infinite;
+    }
+    @keyframes lockFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .auth-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      background: linear-gradient(180deg, #fff 0%, #a8e6ff 55%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.3rem;
+    }
+
+    .auth-subtitle {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: rgba(168, 230, 255, 0.55);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .pin-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid rgba(127, 227, 255, 0.3);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 1.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      letter-spacing: 0.5em;
+      padding-left: calc(0.5em + 18px);
+      outline: none;
+      transition: all 0.2s;
+      margin-bottom: 0.8rem;
+    }
+    .pin-input:focus {
+      border-color: var(--ice-bright);
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.4);
+    }
+    .pin-input.error {
+      border-color: var(--red-team);
+      box-shadow: 0 0 25px rgba(255, 59, 92, 0.4);
+      animation: pinShake 0.4s ease-in-out;
+    }
+    .pin-input::placeholder {
+      color: rgba(255, 255, 255, 0.15);
+      letter-spacing: 0.2em;
+      font-size: 1.2rem;
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .pin-hint {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: rgba(251, 191, 36, 0.75);
+      letter-spacing: 0.08em;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--ice-bright), var(--blue-team));
+      color: #000;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .auth-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(34, 211, 238, 0.7), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .auth-btn:active:not(:disabled) { transform: scale(0.98); }
+    .auth-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .auth-error {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fca5a5;
+      margin-top: 0.6rem;
+      min-height: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .auth-back-link {
+      display: inline-block;
+      margin-top: 1.2rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: rgba(168, 230, 255, 0.4);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .auth-back-link:hover { color: var(--ice); }
+
+    .logout-btn {
+      padding: 0.5rem 0.9rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 0.7rem;
+      font-weight: 700;
+      font-size: 0.7rem;
+      color: #fca5a5;
+      text-decoration: none;
+      transition: all 0.2s;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fff;
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+</head>
+<body class="p-4 flex items-start justify-center">
+
+  <!-- ЭКРАН ПАРОЛЯ -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-lock">🔒</div>
+      <div class="auth-title">АДМИН-ПАНЕЛЬ</div>
+      <div class="auth-subtitle">Требуется доступ</div>
+
+      <input
+        type="password"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        maxlength="8"
+        id="pin-input"
+        class="pin-input"
+        placeholder="••••"
+        autocomplete="off"
+        oninput="onPinInput(this)"
+        onkeydown="if(event.key === 'Enter') submitPin()"
+      >
+
+      <div class="pin-hint">
+        💡 Подсказка: твой основной пин
+      </div>
+
+      <button class="auth-btn" id="auth-btn" onclick="submitPin()">
+        ВОЙТИ
+      </button>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <a href="index.html" class="auth-back-link">← На главную</a>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <div id="admin-content" style="display: none; width: 100%;">
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="glass max-w-2xl w-full p-6 my-4 mx-auto">
+      <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
+        <h1 class="page-title text-2xl font-black tracking-widest">АДМИН-ПАНЕЛЬ</h1>
+        <div class="flex gap-2 flex-wrap">
+          <a href="index.html" class="back-btn">← НАЗАД</a>
+          <button class="logout-btn" onclick="logout()">🚪 ВЫЙТИ</button>
+        </div>
+      </div>
+
+      <div class="status-bar mb-5" id="status-bar">
+        <div class="sb-item">СТАТУС: <span class="sb-val" id="sb-status">—</span></div>
+        <div class="sb-item">ЭКРАН: <span class="sb-val" id="sb-screen">—</span></div>
+        <div class="sb-item">ИГРОКОВ: <span class="sb-val" id="sb-players">0</span></div>
+        <div class="sb-item">В КОМНАТЕ: <span class="sb-val" id="sb-room">0</span></div>
+        <div class="sb-item">РЕЖИМ: <span class="sb-val" id="sb-mode">—</span></div>
+      </div>
+
+      <div class="flex gap-2 mb-6 flex-wrap">
+        <button onclick="switchTab('ad')" id="tab-btn-ad" class="tab-btn active flex-1 py-3 rounded-xl font-bold text-sm min-w-[100px]">
+          📢 РЕКЛАМА
+        </button>
+        <button onclick="switchTab('ticker')" id="tab-btn-ticker" class="tab-btn flex-1 py-3 rounded-xl font-bold text-sm min-w-[100px]">
+          📜 СТРОКА
+        </button>
+        <button onclick="switchTab('reset')" id="tab-btn-reset" class="tab-btn flex-1 py-3 rounded-xl font-bold text-sm min-w-[100px]">
+          🗑️ СБРОС
+        </button>
+      </div>
+
+      <!-- ВКЛАДКА: РЕКЛАМА -->
+      <div id="tab-ad">
+        <div class="mb-6">
+          <h2 class="text-sm font-black mb-3 text-cyan-300 tracking-wider">🎬 РЕКЛАМА В ПРЕЛОУДИНГЕ</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="admin-label">URL картинки (JPG/PNG/GIF)</label>
+              <input type="url" id="preload-img" class="admin-input" placeholder="https://example.com/banner.jpg" oninput="updateAdPreview('preload')">
+            </div>
+            <div class="ad-preview" id="preload-preview">
+              <span class="placeholder">ПРЕВЬЮ</span>
+            </div>
+            <div>
+              <label class="admin-label">Ссылка (куда ведёт)</label>
+              <input type="url" id="preload-link" class="admin-input" placeholder="https://t.me/yourchannel">
+            </div>
+            <div>
+              <label class="admin-label">Текст-заглушка (если картинки нет)</label>
+              <input type="text" id="preload-text" class="admin-input" maxlength="40" placeholder="РЕКЛАМА">
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-gray-700/50 my-6">
+
+        <div class="mb-6">
+          <h2 class="text-sm font-black mb-3 text-cyan-300 tracking-wider">🏠 РЕКЛАМА НА ЗАСТАВКЕ (TV)</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="admin-label">URL картинки</label>
+              <input type="url" id="lobby-img" class="admin-input" placeholder="https://example.com/banner.jpg" oninput="updateAdPreview('lobby')">
+            </div>
+            <div class="ad-preview" id="lobby-preview">
+              <span class="placeholder">ПРЕВЬЮ</span>
+            </div>
+            <div>
+              <label class="admin-label">Ссылка</label>
+              <input type="url" id="lobby-link" class="admin-input" placeholder="https://t.me/yourchannel">
+            </div>
+            <div>
+              <label class="admin-label">Текст-заглушка</label>
+              <input type="text" id="lobby-text" class="admin-input" maxlength="40" placeholder="РЕКЛАМА">
+            </div>
+          </div>
+        </div>
+
+        <button onclick="saveAdSettings()" id="save-ad-btn" class="save-btn w-full py-4 rounded-xl text-base">
+          💾 СОХРАНИТЬ РЕКЛАМУ
+        </button>
+      </div>
+
+      <!-- ВКЛАДКА: БЕГУЩАЯ СТРОКА -->
+      <div id="tab-ticker" class="hidden">
+        <div class="mb-6">
+          <label class="admin-label">Предпросмотр</label>
+          <div class="ticker-preview">
+            <div class="ticker-preview-inner" id="ticker-preview-text">
+              ДОБРО ПОЖАЛОВАТЬ НА ВЕЧЕРИНКУ ENDORPHIN!
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <label class="admin-label">Новое сообщение</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="ticker-input"
+              class="admin-input flex-1"
+              placeholder="Введите текст..."
+              maxlength="100"
+              oninput="updateCharCounter()"
+              onkeydown="if(event.key === 'Enter') addMessage()"
+            >
+            <button onclick="addMessage()" id="add-msg-btn" class="send-btn px-5 py-3 rounded-xl whitespace-nowrap">
+              ОТПРАВИТЬ
+            </button>
+          </div>
+          <div class="flex justify-between mt-1 flex-wrap gap-2">
+            <p class="text-[10px] text-gray-500">Максимум 10 сообщений. Старое удаляется автоматически.</p>
+            <p class="char-counter" id="char-counter">0/100</p>
+          </div>
+        </div>
+
+        <hr class="border-gray-700/50 mb-6">
+
+        <div>
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-base font-black text-cyan-300 tracking-wider">ИСТОРИЯ</h2>
+            <button onclick="clearAllMessages()" id="clear-all-btn" class="clear-btn text-xs font-bold px-3 py-1.5 rounded-lg">
+              ОЧИСТИТЬ ВСЁ
+            </button>
+          </div>
+          <div id="messages-list" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА: СБРОС -->
+      <div id="tab-reset" class="hidden">
+        <div class="text-center py-2 mb-4">
+          <div class="text-5xl mb-3">⚠️</div>
+          <h2 class="text-2xl font-black text-red-400 mb-2 tracking-wider">ОПАСНАЯ ЗОНА</h2>
+          <p class="text-gray-400 text-sm max-w-md mx-auto leading-relaxed">
+            Три уровня сброса. Выбирай по ситуации.
+            Реклама и бегущая строка <span class="text-cyan-300 font-bold">не затрагиваются</span> (кроме хард-ресета).
+          </p>
+        </div>
+
+        <!-- 1. МЯГКИЙ -->
+        <div class="reset-card soft mb-4">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="text-2xl flex-shrink-0">🧹</div>
+            <div class="flex-1">
+              <h3 class="text-amber-300 font-black text-sm tracking-wider mb-1">МЯГКИЙ СБРОС</h3>
+              <p class="text-[0.72rem] text-white/50 leading-relaxed">
+                Только убирает игроков из игры и очищает выстрелы/прицелы.
+                <span class="text-amber-200/80 font-bold">Комната ожидания не трогается</span> —
+                кто ждёт, остаётся. Используй между раундами.
+              </p>
+            </div>
+          </div>
+          <div class="bg-black/30 rounded-lg p-3 mb-3">
+            <label class="admin-label text-amber-300/80">Введи для подтверждения:</label>
+            <div class="flex items-center gap-3">
+              <p class="text-amber-400 font-black text-base select-all mono">МЯГКО</p>
+              <input type="text" id="confirm-soft" class="admin-input flex-1" placeholder="..." autocomplete="off" oninput="validateConfirm('soft')">
+            </div>
+          </div>
+          <button onclick="doSoftReset()" id="btn-soft" disabled class="reset-btn soft w-full py-3 rounded-xl text-sm">
+            🧹 ОЧИСТИТЬ ИГРУ (комната остаётся)
+          </button>
+        </div>
+
+        <!-- 2. ПОЛНЫЙ -->
+        <div class="reset-card full mb-4">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="text-2xl flex-shrink-0">🗑️</div>
+            <div class="flex-1">
+              <h3 class="text-red-300 font-black text-sm tracking-wider mb-1">ПОЛНЫЙ СБРОС</h3>
+              <p class="text-[0.72rem] text-white/50 leading-relaxed">
+                Очищает игроков <span class="text-red-200 font-bold">и комнату</span>, сбрасывает режим и первый ход.
+                Реклама и строка остаются.
+              </p>
+            </div>
+          </div>
+          <div class="bg-black/30 rounded-lg p-3 mb-3">
+            <label class="admin-label text-red-300/80">Введи для подтверждения:</label>
+            <div class="flex items-center gap-3">
+              <p class="text-red-400 font-black text-base select-all mono">СБРОС</p>
+              <input type="text" id="confirm-full" class="admin-input flex-1" placeholder="..." autocomplete="off" oninput="validateConfirm('full')">
+            </div>
+          </div>
+          <button onclick="doFullReset()" id="btn-full" disabled class="reset-btn full w-full py-3 rounded-xl text-sm">
+            🗑️ ПОЛНЫЙ СБРОС (игроки + комната)
+          </button>
+        </div>
+
+        <!-- 3. ХАРД -->
+        <div class="reset-card hard mb-4">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="text-2xl flex-shrink-0">🔥</div>
+            <div class="flex-1">
+              <h3 class="text-white font-black text-sm tracking-wider mb-1">ХАРД-РЕСЕТ</h3>
+              <p class="text-[0.72rem] text-white/60 leading-relaxed">
+                Всё то же + <span class="text-red-300 font-bold">удаление рекламы и бегущей строки</span>.
+                Полная очистка игровой базы. Используй перед новой вечеринкой.
+              </p>
+            </div>
+          </div>
+          <div class="bg-black/30 rounded-lg p-3 mb-3">
+            <label class="admin-label text-red-300/80">Введи для подтверждения:</label>
+            <div class="flex items-center gap-3">
+              <p class="text-red-400 font-black text-base select-all mono">ВСЁ</p>
+              <input type="text" id="confirm-hard" class="admin-input flex-1" placeholder="..." autocomplete="off" oninput="validateConfirm('hard')">
+            </div>
+          </div>
+          <button onclick="doHardReset()" id="btn-hard" disabled class="reset-btn hard w-full py-3 rounded-xl text-sm">
+            🔥 ХАРД-РЕСЕТ (включая рекламу)
+          </button>
+        </div>
+
+        <hr class="border-gray-700/50 my-5">
+        <h3 class="text-xs font-black text-cyan-300 tracking-widest mb-3">БЫСТРЫЕ ДЕЙСТВИЯ</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="quickShowQR()" id="btn-show-qr" class="w-full py-3 rounded-xl bg-cyan-600/20 border-2 border-cyan-500/50 text-cyan-300 font-black text-sm hover:bg-cyan-600/40 transition">
+            📱 ПОКАЗАТЬ QR НА TV
+          </button>
+          <button onclick="quickAttract()" id="btn-attract" class="w-full py-3 rounded-xl bg-gray-700/30 border-2 border-gray-500/50 text-gray-300 font-black text-sm hover:bg-gray-600/40 transition">
+            🏠 ВЕРНУТЬ НА ЗАСТАВКУ
+          </button>
+        </div>
+        <p class="text-[0.68rem] text-white/30 mt-2 text-center">
+          Полезно, если ведущий отошёл от пульта и нужно срочно переключить экран
+        </p>
+      </div>
+
+    </div>
+
+    <!-- МОДАЛКА -->
+    <div class="modal-backdrop hidden" id="modal">
+      <div class="modal-card">
+        <div class="modal-icon" id="modal-icon">⚠️</div>
+        <div class="modal-title" id="modal-title">Подтверждение</div>
+        <div class="modal-text" id="modal-text"></div>
+        <div class="modal-actions">
+          <button class="modal-btn cancel" id="modal-cancel">ОТМЕНА</button>
+          <button class="modal-btn danger" id="modal-confirm">ОК</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tizen legacy compatibility: Firebase 8 namespaced SDK + modular-style wrappers.
+    function initializeApp(config) { return firebase.initializeApp(config); }
+    function getDatabase(app) { return firebase.database(app); }
+    function ref(db, path) { return path === undefined ? db.ref() : db.ref(path); }
+    function onValue(r, callback, errorCallback) { r.on('value', callback, errorCallback); return function(){ r.off('value', callback); }; }
+    function set(r, value) { return r.set(value); }
+    function update(r, value) { return r.update(value); }
+    function push(r, value) { return value === undefined ? r.push() : r.push(value); }
+    function remove(r) { return r.remove(); }
+    function get(r) { return r.once('value'); }
+    function runTransaction(r, updater) { return r.transaction(updater); }
+    function onDisconnect(r) { return r.onDisconnect(); }
+    if (!Object.assign) { Object.assign = function(target) { if (target == null) throw new TypeError('Object.assign target'); var out = Object(target); for (var i = 1; i < arguments.length; i++) { var src = arguments[i]; if (src != null) for (var k in Object(src)) if (Object.prototype.hasOwnProperty.call(src, k)) out[k] = src[k]; } return out; }; }
+    if (!Object.entries) { Object.entries = function(obj) { var a=[]; for (var k in Object(obj)) if (Object.prototype.hasOwnProperty.call(obj,k)) a.push([k,obj[k]]); return a; }; }
+    if (!Object.values) { Object.values = function(obj) { return Object.keys(obj).map(function(k){ return obj[k]; }); }; }
+    if (!Array.prototype.includes) { Array.prototype.includes = function(v) { return this.indexOf(v) !== -1; }; }
+    if (!String.prototype.includes) { String.prototype.includes = function(v, p) { return this.indexOf(v, p || 0) !== -1; }; }
+    function __snowOpt(value, keys) {
+      for (var i = 0; i < keys.length; i++) {
+        if (value === null || value === undefined) return undefined;
+        value = value[keys[i]];
+      }
+      return value;
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXIR5Tv8lB6ivcGRC3yt1SC66MM6T5b_M",
+      authDomain: "endorphin-battle.firebaseapp.com",
+      databaseURL: "https://endorphin-battle-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "endorphin-battle",
+      storageBucket: "endorphin-battle.firebasestorage.app",
+      messagingSenderId: "185259733030",
+      appId: "1:185259733030:web:d72a89a436880973e636e7"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const gameRef = ref(db, 'games/battle_1');
+    const tickerRef = ref(db, 'games/battle_1/ticker_messages');
+    const adRef = ref(db, 'games/battle_1/ad_settings');
+
+    // ============================================================
+    // ПАРОЛЬ-ГЕЙТ
+    // ============================================================
+    const ADMIN_PIN = '1620';
+    const SESSION_KEY = 'endorphin_admin_authed';
+
+    function isAuthed() {
+      try { return sessionStorage.getItem(SESSION_KEY) === '1'; }
+      catch (e) { return false; }
+    }
+    function setAuthed() {
+      try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+    }
+    function clearAuthed() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    let failedAttempts = 0;
+    let lockUntil = 0;
+    const MAX_ATTEMPTS = 5;
+    const LOCK_MS = 30000;
+
+    window.onPinInput = (el) => {
+      el.value = el.value.replace(/\D/g, '').slice(0, 8);
+      el.classList.remove('error');
+      document.getElementById('auth-error').innerText = '';
+    };
+
+    window.submitPin = () => {
+      const input = document.getElementById('pin-input');
+      const errorEl = document.getElementById('auth-error');
+      const now = Date.now();
+
+      if (now < lockUntil) {
+        const sec = Math.ceil((lockUntil - now) / 1000);
+        errorEl.innerText = `⏳ Подожди ${sec} сек`;
+        return;
+      }
+
+      const val = input.value.trim();
+      if (!val) {
+        errorEl.innerText = 'Введи пин';
+        input.focus();
+        return;
+      }
+
+      if (val === ADMIN_PIN) {
+        setAuthed();
+        failedAttempts = 0;
+        showAdmin();
+      } else {
+        failedAttempts++;
+        input.classList.add('error');
+        input.value = '';
+        if (failedAttempts >= MAX_ATTEMPTS) {
+          lockUntil = Date.now() + LOCK_MS;
+          errorEl.innerText = `Слишком много попыток. Жди 30 сек.`;
+          failedAttempts = 0;
+          setTimeout(() => {
+            input.classList.remove('error');
+            document.getElementById('auth-error').innerText = '';
+          }, LOCK_MS);
+        } else {
+          const left = MAX_ATTEMPTS - failedAttempts;
+          errorEl.innerText = `❌ Неверный пин · осталось ${left}`;
+        }
+        setTimeout(() => input.focus(), 50);
+      }
+    };
+
+    function showAdmin() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('admin-content').style.display = 'block';
+      const savedTab = localStorage.getItem('endorphin_admin_tab') || 'ad';
+      switchTab(savedTab);
+      updateCharCounter();
+    }
+
+    function showAuth() {
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('admin-content').style.display = 'none';
+      const input = document.getElementById('pin-input');
+      input.value = '';
+      input.classList.remove('error');
+      document.getElementById('auth-error').innerText = '';
+      setTimeout(() => input.focus(), 200);
+    }
+
+    window.logout = () => {
+      clearAuthed();
+      failedAttempts = 0; // но lockUntil НЕ трогаем — иначе logout обходит lockout
+      showAuth();
+    };
+
+    if (isAuthed()) {
+      showAdmin();
+    } else {
+      showAuth();
+    }
+
+    // ============================================================
+    // ЗВУК
+    // ============================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function beep(freq = 800, duration = 0.08, type = 'sine', volume = 0.12) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+    const playClick = () => beep(600, 0.04, 'square', 0.06);
+    const playSuccess = () => { beep(880, 0.08, 'sine', 0.14); setTimeout(() => beep(1320, 0.12, 'sine', 0.14), 80); };
+    const playError = () => beep(200, 0.12, 'sawtooth', 0.1);
+
+    document.addEventListener('click', () => { getAudioCtx(); }, { once: true });
+    document.addEventListener('touchstart', () => { getAudioCtx(); }, { once: true });
+
+    // ============================================================
+    // УТИЛИТЫ
+    // ============================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function isValidUrl(str) {
+      if (!str) return true;
+      try {
+        const url = new URL(str);
+        return ['http:', 'https:'].includes(url.protocol);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      toast.innerHTML = `<span>${icons[type] || ''}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'toastIn 0.3s ease-in reverse';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // ============================================================
+    // МОДАЛКА
+    // ============================================================
+    let modalResolver = null;
+    function showModal({ icon = '⚠️', title = '', html = '', text = '', confirmText = 'ОК', cancelText = 'ОТМЕНА' }) {
+      return new Promise(resolve => {
+        modalResolver = resolve;
+        document.getElementById('modal-icon').innerText = icon;
+        document.getElementById('modal-title').innerText = title;
+        const textEl = document.getElementById('modal-text');
+        if (html) textEl.innerHTML = html;
+        else textEl.innerText = text;
+        document.getElementById('modal-confirm').innerText = confirmText;
+        document.getElementById('modal-cancel').innerText = cancelText;
+        document.getElementById('modal').classList.remove('hidden');
+      });
+    }
+    function closeModal(result) {
+      document.getElementById('modal').classList.add('hidden');
+      if (modalResolver) { modalResolver(result); modalResolver = null; }
+    }
+    document.getElementById('modal-confirm').onclick = () => { playClick(); closeModal(true); };
+    document.getElementById('modal-cancel').onclick = () => { playClick(); closeModal(false); };
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') { playClick(); closeModal(false); }
+    });
+
+    // ============================================================
+    // ТАБЫ
+    // ============================================================
+    const TABS = ['ad', 'ticker', 'reset'];
+
+    window.switchTab = (tab) => {
+      playClick();
+      // Защита от мусора в localStorage
+      if (!TABS.includes(tab)) tab = 'ad';
+
+      TABS.forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (panel) panel.classList.add('hidden');
+        if (btn) btn.classList.remove('active');
+      });
+      const panel = document.getElementById(`tab-${tab}`);
+      const btn = document.getElementById(`tab-btn-${tab}`);
+      if (panel) panel.classList.remove('hidden');
+      if (btn) btn.classList.add('active');
+      localStorage.setItem('endorphin_admin_tab', tab);
+
+      if (tab === 'ticker') updateCharCounter();
+    };
+
+    // ============================================================
+    // ЖИВОЙ СТАТУС
+    // ============================================================
+    let currentGameState = null;
+    onValue(gameRef, (snap) => {
+      const data = snap.val() || {};
+      currentGameState = data;
+
+      const status = data.status || '—';
+      const screen = data.screen || '—';
+      const redP = Object.keys(__snowOpt(data.players, ['red']) || {}).length;
+      const blueP = Object.keys(__snowOpt(data.players, ['blue']) || {}).length;
+      const redR = Object.keys(__snowOpt(data.room, ['red']) || {}).length;
+      const blueR = Object.keys(__snowOpt(data.room, ['blue']) || {}).length;
+      const mode = data.mode || '—';
+
+      const statusEl = document.getElementById('sb-status');
+      if (!statusEl) return;
+      statusEl.innerText = status.toUpperCase();
+      statusEl.className = 'sb-val ' + (
+        status === 'playing' ? 'ok' :
+        status === 'finished' ? 'warn' :
+        status === 'lobby' ? 'ok' : ''
+      );
+
+      document.getElementById('sb-screen').innerText = screen.toUpperCase();
+      document.getElementById('sb-players').innerText = redP + blueP;
+      document.getElementById('sb-room').innerText = redR + blueR;
+      document.getElementById('sb-mode').innerText = mode;
+    });
+
+    // ============================================================
+    // ПРЕВЬЮ РЕКЛАМЫ
+    // ============================================================
+    window.updateAdPreview = (type) => {
+      const imgInput = document.getElementById(`${type}-img`);
+      const preview = document.getElementById(`${type}-preview`);
+      const url = imgInput.value.trim();
+
+      // Пользовательский ввод — помечаем dirty
+      adFieldsDirty = true;
+
+      if (!url) {
+        preview.innerHTML = '<span class="placeholder">ПРЕВЬЮ</span>';
+        imgInput.classList.remove('error');
+        return;
+      }
+
+      if (!isValidUrl(url)) {
+        imgInput.classList.add('error');
+        preview.innerHTML = '<span class="placeholder" style="color:#ff3b5c">❌ НЕВЕРНЫЙ URL</span>';
+        return;
+      }
+
+      imgInput.classList.remove('error');
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'preview';
+      img.onerror = () => {
+        preview.innerHTML = '<span class="placeholder" style="color:#ff3b5c">❌ НЕ ЗАГРУЖАЕТСЯ</span>';
+      };
+      preview.innerHTML = '';
+      preview.appendChild(img);
+    };
+
+    // Программное обновление превью — без пометки dirty
+    function renderAdPreview(type, url) {
+      const imgInput = document.getElementById(`${type}-img`);
+      const preview = document.getElementById(`${type}-preview`);
+
+      if (!url) {
+        preview.innerHTML = '<span class="placeholder">ПРЕВЬЮ</span>';
+        imgInput.classList.remove('error');
+        return;
+      }
+
+      if (!isValidUrl(url)) {
+        imgInput.classList.add('error');
+        preview.innerHTML = '<span class="placeholder" style="color:#ff3b5c">❌ НЕВЕРНЫЙ URL</span>';
+        return;
+      }
+
+      imgInput.classList.remove('error');
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'preview';
+      img.onerror = () => {
+        preview.innerHTML = '<span class="placeholder" style="color:#ff3b5c">❌ НЕ ЗАГРУЖАЕТСЯ</span>';
+      };
+      preview.innerHTML = '';
+      preview.appendChild(img);
+    }
+
+    // ============================================================
+    // СОСТОЯНИЕ
+    // ============================================================
+    let adFieldsDirty = false;
+    let isAdLoading = false;
+    let lastMessagesHash = null; // ВАЖНО: null, а не '' — иначе первый onValue с пустым тикером не отрисует empty-state
+    let resetInProgress = false;
+
+    // ============================================================
+    // СОХРАНЕНИЕ РЕКЛАМЫ
+    // ============================================================
+    window.saveAdSettings = async () => {
+      const btn = document.getElementById('save-ad-btn');
+
+      const preloadImg = document.getElementById('preload-img').value.trim();
+      const preloadLink = document.getElementById('preload-link').value.trim();
+      const preloadText = document.getElementById('preload-text').value.trim();
+      const lobbyImg = document.getElementById('lobby-img').value.trim();
+      const lobbyLink = document.getElementById('lobby-link').value.trim();
+      const lobbyText = document.getElementById('lobby-text').value.trim();
+
+      if (!isValidUrl(preloadImg) || !isValidUrl(lobbyImg)) {
+        playError();
+        showToast('Неверный URL картинки', 'error');
+        return;
+      }
+      if (!isValidUrl(preloadLink) || !isValidUrl(lobbyLink)) {
+        playError();
+        showToast('Неверный URL ссылки', 'error');
+        return;
+      }
+      if (!preloadImg && !preloadText) {
+        playError();
+        showToast('Заполни картинку или текст для прелоадинга', 'error');
+        return;
+      }
+      if (!lobbyImg && !lobbyText) {
+        playError();
+        showToast('Заполни картинку или текст для заставки', 'error');
+        return;
+      }
+
+      const settings = {
+        preload: { img: preloadImg, link: preloadLink, text: preloadText },
+        lobby: { img: lobbyImg, link: lobbyLink, text: lobbyText }
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> СОХРАНЕНИЕ...';
+
+      try {
+        await set(adRef, settings);
+        adFieldsDirty = false;
+        playSuccess();
+        showToast('Реклама сохранена', 'success');
+      } catch (e) {
+        playError();
+        showToast('Ошибка сохранения: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '💾 СОХРАНИТЬ РЕКЛАМУ';
+      }
+    };
+
+    onValue(adRef, (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      if (adFieldsDirty) return;
+
+      // Не перезаписываем, если пользователь сейчас редактирует поле
+      const activeId = __snowOpt(document.activeElement, ['id']) || '';
+      const adFieldIds = ['preload-img', 'preload-link', 'preload-text', 'lobby-img', 'lobby-link', 'lobby-text'];
+      if (adFieldIds.includes(activeId)) return;
+
+      isAdLoading = true;
+
+      if (data.preload) {
+        document.getElementById('preload-img').value = data.preload.img || '';
+        document.getElementById('preload-link').value = data.preload.link || '';
+        document.getElementById('preload-text').value = data.preload.text || '';
+        renderAdPreview('preload', data.preload.img || '');
+      }
+      if (data.lobby) {
+        document.getElementById('lobby-img').value = data.lobby.img || '';
+        document.getElementById('lobby-link').value = data.lobby.link || '';
+        document.getElementById('lobby-text').value = data.lobby.text || '';
+        renderAdPreview('lobby', data.lobby.img || '');
+      }
+
+      isAdLoading = false;
+    });
+
+    ['preload-img', 'preload-link', 'preload-text', 'lobby-img', 'lobby-link', 'lobby-text'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (!isAdLoading) adFieldsDirty = true;
+      });
+    });
+
+    // ============================================================
+    // БЕГУЩАЯ СТРОКА
+    // ============================================================
+    window.updateCharCounter = () => {
+      const input = document.getElementById('ticker-input');
+      const counter = document.getElementById('char-counter');
+      if (!input || !counter) return;
+      const len = input.value.length;
+      const max = 100;
+
+      counter.innerText = `${len}/${max}`;
+      counter.className = 'char-counter';
+      if (len > max * 0.9) counter.classList.add('danger');
+      else if (len > max * 0.7) counter.classList.add('warn');
+    };
+
+    window.addMessage = async () => {
+      const input = document.getElementById('ticker-input');
+      const btn = document.getElementById('add-msg-btn');
+      const text = input.value.trim();
+
+      if (!text) {
+        playError();
+        showToast('Введите текст', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+
+      try {
+        const snap = await get(tickerRef);
+        const messages = snap.val() || {};
+        const keys = Object.keys(messages).sort((a, b) => messages[a].time - messages[b].time);
+
+        const toDelete = keys.slice(0, Math.max(0, keys.length - 9));
+        await Promise.all(toDelete.map(k => remove(ref(db, `games/battle_1/ticker_messages/${k}`))));
+
+        const newRef = push(tickerRef);
+        await set(newRef, { text, time: Date.now() });
+
+        input.value = '';
+        updateCharCounter();
+        playSuccess();
+        showToast('Сообщение добавлено', 'success');
+      } catch (e) {
+        playError();
+        showToast('Ошибка: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'ОТПРАВИТЬ';
+      }
+    };
+
+    window.deleteMessage = async (key) => {
+      playClick();
+      try {
+        await remove(ref(db, `games/battle_1/ticker_messages/${key}`));
+        showToast('Сообщение удалено', 'info');
+      } catch (e) {
+        playError();
+        showToast('Ошибка удаления', 'error');
+      }
+    };
+
+    window.clearAllMessages = async () => {
+      const ok = await showModal({
+        icon: '🗑️',
+        title: 'Очистить всё?',
+        text: 'Все сообщения бегущей строки будут удалены.',
+        confirmText: 'ОЧИСТИТЬ'
+      });
+      if (!ok) return;
+
+      try {
+        await remove(tickerRef);
+        // Сбрасываем хеш, чтобы следующий onValue (data = null) перерисовал empty-state
+        lastMessagesHash = '<<reset>>';
+        playSuccess();
+        showToast('Все сообщения удалены', 'success');
+      } catch (e) {
+        playError();
+        showToast('Ошибка: ' + e.message, 'error');
+      }
+    };
+
+    // Делегирование клика по кнопкам удаления (защита от XSS через key)
+    document.getElementById('messages-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.delete-btn');
+      if (!btn) return;
+      const key = btn.dataset.key;
+      if (key) deleteMessage(key);
+    });
+
+    onValue(tickerRef, (snap) => {
+      const messages = snap.val() || {};
+      const keys = Object.keys(messages).sort((a, b) => messages[a].time - messages[b].time);
+
+      const hash = keys.map(k => `${k}:${messages[k].time}`).join('|');
+      if (hash === lastMessagesHash) return;
+      lastMessagesHash = hash;
+
+      const list = document.getElementById('messages-list');
+      if (!list) return;
+
+      if (keys.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📜</div>
+            Пока нет отправленных сообщений
+          </div>
+        `;
+      } else {
+        list.innerHTML = keys.map(key => {
+          const msg = messages[key];
+          const date = new Date(msg.time).toLocaleString('ru-RU', {
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+          });
+          return `
+            <div class="msg-item flex justify-between items-center bg-gray-900/60 border border-gray-700 rounded-xl p-3">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm text-gray-200 break-words">${escapeHtml(msg.text)}</p>
+                <p class="text-[10px] text-gray-500 mt-1 mono">${date}</p>
+              </div>
+              <button type="button" data-key="${escapeHtml(key)}" class="delete-btn ml-3 text-red-400 hover:text-red-300 font-black text-lg px-2" aria-label="Удалить">✖</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const previewEl = document.getElementById('ticker-preview-text');
+      if (previewEl) {
+        if (keys.length === 0) {
+          previewEl.innerText = 'ДОБРО ПОЖАЛОВАТЬ НА ВЕЧЕРИНКУ ENDORPHIN!';
+        } else {
+          previewEl.innerText = keys.map(k => messages[k].text).join('  •  ');
+        }
+        previewEl.style.animation = 'none';
+        void previewEl.offsetWidth;
+        previewEl.style.animation = '';
+      }
+    });
+
+    // ============================================================
+    // СБРОС — 3 УРОВНЯ
+    // ============================================================
+    const CONFIRM_WORDS = {
+      soft: 'МЯГКО',
+      full: 'СБРОС',
+      hard: 'ВСЁ'
+    };
+
+    window.validateConfirm = (level) => {
+      const input = document.getElementById(`confirm-${level}`);
+      const btn = document.getElementById(`btn-${level}`);
+      if (!input || !btn) return;
+      const isValid = input.value.trim().toUpperCase() === CONFIRM_WORDS[level];
+      btn.disabled = !isValid;
+      input.classList.toggle('error', input.value.length > 0 && !isValid);
+    };
+
+    function getStateSummary() {
+      if (!currentGameState) return 'нет данных';
+      const redP = Object.keys(__snowOpt(currentGameState.players, ['red']) || {}).length;
+      const blueP = Object.keys(__snowOpt(currentGameState.players, ['blue']) || {}).length;
+      const redR = Object.keys(__snowOpt(currentGameState.room, ['red']) || {}).length;
+      const blueR = Object.keys(__snowOpt(currentGameState.room, ['blue']) || {}).length;
+      // escapeHtml на всякий случай — данные из БД
+      return `
+        Статус: <span class="highlight">${escapeHtml(currentGameState.status || '—')}</span> ·
+        Экран: <span class="highlight">${escapeHtml(currentGameState.screen || '—')}</span><br>
+        Игроков: <span class="highlight">${redP + blueP}</span> (🔴${redP} / 🔵${blueP}) ·
+        В комнате: <span class="highlight">${redR + blueR}</span> (🔴${redR} / 🔵${blueR})
+      `;
+    }
+
+    function setResetButtonsDisabled(disabled) {
+      ['soft', 'full', 'hard'].forEach(level => {
+        const btn = document.getElementById(`btn-${level}`);
+        if (btn) btn.disabled = disabled || btn.disabled;
+      });
+    }
+
+    // 1. МЯГКИЙ
+    window.doSoftReset = async () => {
+      if (resetInProgress) return;
+      if (document.getElementById('confirm-soft').value.trim().toUpperCase() !== CONFIRM_WORDS.soft) return;
+
+      const ok = await showModal({
+        icon: '🧹',
+        title: 'Мягкий сброс?',
+        html: `
+          <div class="text-left text-sm leading-relaxed">
+            Будет очищено:<br>
+            • игроки в игре<br>
+            • выстрелы и прицелы<br><br>
+            <b class="text-amber-300">Комната ожидания не трогается</b> — кто ждёт, остаётся.<br><br>
+            <span class="text-white/60 text-xs">Сейчас в базе:</span><br>
+            ${getStateSummary()}
+          </div>
+        `,
+        confirmText: 'ОЧИСТИТЬ'
+      });
+      if (!ok) return;
+
+      resetInProgress = true;
+      const btn = document.getElementById('btn-soft');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> СБРОС...';
+
+      try {
+        await update(gameRef, {
+          status: 'lobby',
+          screen: 'attract',
+          players: { red: {}, blue: {} },
+          turn: { team: __snowOpt(currentGameState, ['firstTeam']) || 'red', name: '...' },
+          activePlayerId: null,
+          timer: null,
+          preloadDone: false,
+          winner: null,
+          turnOrder: []
+        });
+        try {
+          await remove(ref(db, 'games/battle_1/shots'));
+          await remove(ref(db, 'games/battle_1/last_shot'));
+          await remove(ref(db, 'games/battle_1/aim'));
+        } catch (e) {}
+
+        document.getElementById('confirm-soft').value = '';
+        validateConfirm('soft');
+        playSuccess();
+        showToast('Мягкий сброс выполнен. Комната сохранена.', 'success');
+      } catch (e) {
+        playError();
+        showToast('Ошибка: ' + e.message, 'error');
+      } finally {
+        resetInProgress = false;
+        btn.disabled = false;
+        btn.innerHTML = '🧹 ОЧИСТИТЬ ИГРУ (комната остаётся)';
+      }
+    };
+
+    // 2. ПОЛНЫЙ
+    window.doFullReset = async () => {
+      if (resetInProgress) return;
+      if (document.getElementById('confirm-full').value.trim().toUpperCase() !== CONFIRM_WORDS.full) return;
+
+      const ok = await showModal({
+        icon: '🗑️',
+        title: 'Полный сброс?',
+        html: `
+          <div class="text-left text-sm leading-relaxed">
+            Будет очищено:<br>
+            • игроки в игре<br>
+            • <b class="text-red-300">комната ожидания</b><br>
+            • выстрелы и прицелы<br>
+            • режим и первый ход<br><br>
+            Реклама и бегущая строка <b class="text-cyan-300">не затрагиваются</b>.<br><br>
+            <span class="text-white/60 text-xs">Сейчас в базе:</span><br>
+            ${getStateSummary()}
+          </div>
+        `,
+        confirmText: 'СБРОСИТЬ ВСЁ'
+      });
+      if (!ok) return;
+
+      resetInProgress = true;
+      const btn = document.getElementById('btn-full');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> СБРОС...';
+
+      try {
+        await update(gameRef, {
+          status: 'lobby',
+          screen: 'attract',
+          mode: '1v1',
+          firstTeam: 'red',
+          players: { red: {}, blue: {} },
+          room: { red: {}, blue: {} },
+          turn: { team: 'red', name: '...' },
+          activePlayerId: null,
+          timer: null,
+          preloadDone: false,
+          winner: null,
+          last_shot: null,
+          shots: null,
+          lives: { red: 3, blue: 3 },
+          turnOrder: []
+        });
+        try {
+          await remove(ref(db, 'games/battle_1/shots'));
+          await remove(ref(db, 'games/battle_1/last_shot'));
+          await remove(ref(db, 'games/battle_1/aim'));
+        } catch (e) {}
+
+        document.getElementById('confirm-full').value = '';
+        validateConfirm('full');
+        playSuccess();
+        showToast('Полный сброс выполнен', 'success');
+      } catch (e) {
+        playError();
+        showToast('Ошибка: ' + e.message, 'error');
+      } finally {
+        resetInProgress = false;
+        btn.disabled = false;
+        btn.innerHTML = '🗑️ ПОЛНЫЙ СБРОС (игроки + комната)';
+      }
+    };
+
+    // 3. ХАРД
+    window.doHardReset = async () => {
+      if (resetInProgress) return;
+      if (document.getElementById('confirm-hard').value.trim().toUpperCase() !== CONFIRM_WORDS.hard) return;
+
+      const ok = await showModal({
+        icon: '🔥',
+        title: 'ХАРД-РЕСЕТ?',
+        html: `
+          <div class="text-left text-sm leading-relaxed">
+            Будет <b class="text-red-300">полностью очищено ВСЁ</b>:<br>
+            • игроки, комната, выстрелы<br>
+            • <b class="text-red-300">реклама</b><br>
+            • <b class="text-red-300">бегущая строка</b><br>
+            • режим, первый ход, жизни<br><br>
+            <span class="text-white/60 text-xs">Сейчас в базе:</span><br>
+            ${getStateSummary()}
+          </div>
+        `,
+        confirmText: 'УДАЛИТЬ ВСЁ'
+      });
+      if (!ok) return;
+
+      resetInProgress = true;
+      const btn = document.getElementById('btn-hard');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> УДАЛЕНИЕ...';
+
+      try {
+        await update(gameRef, {
+          status: 'lobby',
+          screen: 'attract',
+          mode: '1v1',
+          firstTeam: 'red',
+          players: { red: {}, blue: {} },
+          room: { red: {}, blue: {} },
+          turn: { team: 'red', name: '...' },
+          activePlayerId: null,
+          timer: null,
+          preloadDone: false,
+          winner: null,
+          last_shot: null,
+          shots: null,
+          lives: { red: 3, blue: 3 },
+          turnOrder: []
+        });
+
+        try { await remove(adRef); } catch (e) {}
+        try { await remove(tickerRef); } catch (e) {}
+        try {
+          await remove(ref(db, 'games/battle_1/shots'));
+          await remove(ref(db, 'games/battle_1/last_shot'));
+          await remove(ref(db, 'games/battle_1/aim'));
+        } catch (e) {}
+
+        // Очищаем локальные поля
+        ['preload-img', 'preload-link', 'preload-text', 'lobby-img', 'lobby-link', 'lobby-text'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        adFieldsDirty = false;
+        renderAdPreview('preload', '');
+        renderAdPreview('lobby', '');
+
+        // Сбрасываем хеш тикера, чтобы empty-state отрисовался
+        lastMessagesHash = '<<reset>>';
+
+        document.getElementById('confirm-hard').value = '';
+        validateConfirm('hard');
+        playSuccess();
+        showToast('Хард-ресет выполнен. Всё очищено.', 'success');
+      } catch (e) {
+        playError();
+        showToast('Ошибка: ' + e.message, 'error');
+      } finally {
+        resetInProgress = false;
+        btn.disabled = false;
+        btn.innerHTML = '🔥 ХАРД-РЕСЕТ (включая рекламу)';
+      }
+    };
+
+    // ============================================================
+    // БЫСТРЫЕ ДЕЙСТВИЯ
+    // ============================================================
+    window.quickShowQR = async () => {
+      if (!currentGameState || currentGameState.status !== 'lobby') {
+        playError();
+        showToast('QR можно показать только в лобби', 'error');
+        return;
+      }
+      if (currentGameState.screen === 'qr') {
+        showToast('QR уже показан', 'info');
+        return;
+      }
+      playClick();
+      try {
+        await update(gameRef, { screen: 'qr' });
+        showToast('QR показан на TV', 'success');
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    };
+
+    window.quickAttract = async () => {
+      if (__snowOpt(currentGameState, ['screen']) === 'attract') {
+        showToast('Уже на заставке', 'info');
+        return;
+      }
+      playClick();
+      try {
+        await update(gameRef, { screen: 'attract' });
+        showToast('TV возвращён на заставку', 'success');
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    };
+
+    // ============================================================
+    // FOCUS на PIN при загрузке
+    // ============================================================
+    setTimeout(() => {
+      const pin = document.getElementById('pin-input');
+      if (pin && !isAuthed()) pin.focus();
+    }, 300);
+
+    updateCharCounter();
+  </script>
+</body>
+</html>
